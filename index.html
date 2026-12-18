@@ -1,0 +1,2381 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#e0f2fe" />
+  <title>تراز ۳۶۰ — سامانه جامع حسابداری تولیدی رزین پارس پامچال</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Vazirmatn', 'Tahoma', 'system-ui', '-apple-system', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #e0f2fe 0%, #eff6ff 38%, #dbeafe 72%, #e0f7fa 100%);
+      --card-bg: rgba(255, 255, 255, 0.86);
+      --card-border: rgba(148, 163, 184, 0.28);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
+    html.dark {
+      --bg-grad: linear-gradient(135deg, #061326 0%, #0b1e3b 45%, #0c2747 80%, #07192f 100%);
+      --card-bg: rgba(15, 29, 52, 0.82);
+      --card-border: rgba(56, 189, 248, 0.18);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+    * { font-family: 'Vazirmatn', Tahoma, system-ui, -apple-system, sans-serif; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100dvh;
+      background: var(--bg-grad); color: var(--text-main);
+      overflow-x: hidden; transition: background .3s ease, color .25s ease;
+    }
+
+    /* Dynamic Animated Soft-Blue Canvas & Floating Orbs */
+    #bg-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: 0; pointer-events: none; opacity: 0.85;
+    }
+    .bg-orb {
+      position: fixed; border-radius: 9999px; filter: blur(70px);
+      pointer-events: none; z-index: 0; animation: orbFloat 16s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 340px; height: 340px; top: -60px; right: -60px; background: rgba(56, 189, 248, 0.28); }
+    .orb-2 { width: 380px; height: 380px; bottom: -80px; left: -60px; background: rgba(59, 130, 246, 0.22); animation-delay: -5s; }
+    .orb-3 { width: 260px; height: 260px; top: 45%; left: 38%; background: rgba(14, 165, 233, 0.16); animation-delay: -9s; }
+    html.dark .orb-1 { background: rgba(14, 165, 233, 0.18); }
+    html.dark .orb-2 { background: rgba(37, 99, 235, 0.16); }
+    body.bg-paused .bg-orb { animation-play-state: paused; }
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(28px, -24px) scale(1.08); }
+    }
+
+    /* Glassmorphic Cards */
+    .app-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border); border-radius: 18px;
+      box-shadow: 0 8px 28px -8px rgba(14, 116, 144, 0.10);
+      transition: transform .18s ease, box-shadow .18s ease, border-color .2s;
+    }
+    html.dark .app-card { box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.45); }
+
+    /* Views */
+    .view-section { display: none; animation: fadeSlide .22s ease; }
+    .view-section.active { display: block; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Navigation Buttons */
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 9px 12px; border-radius: 12px; font-size: 0.83rem; font-weight: 500;
+      color: #cbd5e1; transition: all .16s ease; text-align: right; min-height: 42px;
+    }
+    .nav-btn:hover { background: rgba(56, 189, 248, 0.14); color: #ffffff; }
+    .nav-btn.active {
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+      color: #ffffff; font-weight: 700; box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+    }
+
+    /* Inputs (16px on mobile to prevent iOS Safari zoom) */
+    .app-input {
+      width: 100%; border-radius: 11px; border: 1px solid rgba(148, 163, 184, 0.45);
+      background: rgba(255, 255, 255, 0.92); padding: 8px 12px; font-size: 0.85rem;
+      color: #0f172a; outline: none; min-height: 40px; transition: border-color .15s, box-shadow .15s;
+    }
+    .app-input:focus { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18); }
+    html.dark .app-input { background: rgba(15, 23, 42, 0.85); border-color: rgba(56, 189, 248, 0.25); color: #f8fafc; }
+    @media (max-width: 768px) {
+      .app-input, select, input, textarea { font-size: 16px !important; }
+    }
+
+    /* STRICT DEBIT & CREDIT TABLE ALIGNMENT */
+    .table-responsive {
+      width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
+    }
+    .acct-table {
+      width: 100%; border-collapse: separate; border-spacing: 0; table-layout: auto;
+    }
+    .acct-table thead th {
+      position: sticky; top: 0; z-index: 2;
+      font-weight: 700; font-size: 0.76rem; padding: 11px 10px;
+      background: rgba(224, 242, 254, 0.92); color: #0c4a6e;
+      border-bottom: 2px solid rgba(2, 132, 199, 0.25); white-space: nowrap;
+      text-align: right;
+    }
+    html.dark .acct-table thead th {
+      background: rgba(12, 39, 71, 0.95); color: #bae6fd;
+      border-bottom-color: rgba(56, 189, 248, 0.25);
+    }
+    .acct-table tbody td {
+      padding: 10px 10px; font-size: 0.82rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      vertical-align: middle; text-align: right;
+    }
+    .acct-table tbody tr:hover { background: rgba(56, 189, 248, 0.08); }
+    .acct-table tfoot td {
+      padding: 11px 10px; font-size: 0.82rem; font-weight: 800;
+      background: rgba(224, 242, 254, 0.72); color: #0c4a6e;
+      border-top: 2px solid rgba(2, 132, 199, 0.3); text-align: right;
+    }
+    html.dark .acct-table tfoot td {
+      background: rgba(12, 39, 71, 0.88); color: #e0f2fe;
+    }
+    /* Pixel-perfect Debit/Credit numeric column alignment */
+    .acct-table th.num-col,
+    .acct-table td.num-col,
+    .acct-table tfoot td.num-col {
+      text-align: left !important;
+      direction: ltr;
+      unicode-bidi: embed;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      font-feature-settings: "tnum" 1;
+    }
+    .num-fa { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: embed; display: inline-block; }
+
+    /* CONTEXT-AWARE CUSTOM SVG CURSORS (Desktop fine pointer only) */
+    @media (hover: hover) and (pointer: fine) {
+      .cur-pointer, button, a, select {
+        cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%230284c7' stroke='%23fff' stroke-width='1.5' d='M5 3l14 9-6 1.5L10 20 5 3z'/%3E%3C/svg%3E") 4 2, pointer;
+      }
+      .cur-money, .num-col, .kpi-card {
+        cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23059669' stroke='%23fff' stroke-width='1.5'/%3E%3Ctext x='12' y='16' font-size='12' text-anchor='middle' fill='%23fff' font-family='sans-serif' font-weight='bold'%3E$%3C/text%3E%3C/svg%3E") 12 12, cell;
+      }
+      .cur-edit, input[type="text"], input[type="number"], input[type="password"], textarea {
+        cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%232563eb' stroke='%23fff' stroke-width='1.2' d='M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z'/%3E%3C/svg%3E") 3 21, text;
+      }
+      .cur-danger {
+        cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23e11d48' stroke='%23fff' stroke-width='1.5'/%3E%3Cpath stroke='%23fff' stroke-width='2' stroke-linecap='round' d='M8 8l8 8M16 8l-8 8'/%3E%3C/svg%3E") 12 12, pointer;
+      }
+      .cur-chart, canvas {
+        cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Crect x='2' y='2' width='20' height='20' rx='5' fill='%230284c7' stroke='%23fff' stroke-width='1.4'/%3E%3Cpath fill='%23fff' d='M6 14h2.5v4H6zm4.75-4h2.5v8h-2.5zM16 6h2.5v12H16z'/%3E%3C/svg%3E") 12 12, crosshair;
+      }
+      .cur-print {
+        cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Crect x='3' y='3' width='18' height='18' rx='4' fill='%234f46e5' stroke='%23fff' stroke-width='1.4'/%3E%3Cpath fill='%23fff' d='M7 8h10v3H7zm2 5h6v5H9z'/%3E%3C/svg%3E") 12 12, pointer;
+      }
+      .cur-alarm {
+        cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23f59e0b' stroke='%23fff' stroke-width='1.5'/%3E%3Cpath fill='%23fff' d='M12 6a4 4 0 00-4 4v3l-1.5 1.5V16h11v-1.5L16 13v-3a4 4 0 00-4-4zm0 12a1.8 1.8 0 001.8-1.5h-3.6A1.8 1.8 0 0012 18z'/%3E%3C/svg%3E") 12 12, pointer;
+      }
+      .cur-party {
+        cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23ec4899' stroke='%23fff' stroke-width='1.5'/%3E%3Ctext x='12' y='16' font-size='12' text-anchor='middle' fill='%23fff'%3E★%3C/text%3E%3C/svg%3E") 12 12, pointer;
+      }
+      .cur-ai {
+        cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%237c3aed' stroke='%23fff' stroke-width='1.3' d='M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z'/%3E%3C/svg%3E") 12 12, pointer;
+      }
+    }
+
+    /* Modals & Toasts */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(5px); display: none; align-items: center;
+      justify-content: center; z-index: 80; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeSlide .16s ease; }
+    #toast-container { position: fixed; bottom: 82px; left: 16px; z-index: 120; display: flex; flex-direction: column; gap: 8px; }
+    @media (min-width: 1024px) { #toast-container { bottom: 22px; } }
+    .toast-item {
+      min-width: 240px; max-width: 360px; padding: 11px 15px; border-radius: 13px;
+      color: #fff; font-size: 0.82rem; font-weight: 600; box-shadow: 0 10px 26px rgba(0,0,0,0.22);
+      animation: fadeSlide .18s ease;
+    }
+
+    /* Mobile Bottom Tab Bar */
+    #mobile-bottom-bar {
+      padding-bottom: env(safe-area-inset-bottom, 8px);
+    }
+
+    /* BIRTHDAY CELEBRATION OVERLAY */
+    #birthday-overlay {
+      position: fixed; inset: 0; z-index: 100; display: none;
+      background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 55%, #020617 100%);
+      overflow-y: auto;
+    }
+    #birthday-overlay.open { display: block; animation: fadeSlide .25s ease; }
+    #bday-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    .balloon {
+      position: fixed; bottom: -110px; width: 52px; height: 64px; border-radius: 50% 50% 48% 48%;
+      z-index: 2; box-shadow: inset -8px -10px 18px rgba(0,0,0,0.18), 0 8px 18px rgba(0,0,0,0.25);
+      animation: balloonRise linear forwards; transition: transform .15s;
+    }
+    .balloon::after {
+      content: ''; position: absolute; bottom: -26px; left: 50%; width: 1.5px; height: 28px;
+      background: rgba(255,255,255,0.55); transform: translateX(-50%);
+    }
+    .balloon:hover { transform: scale(1.14); }
+    @keyframes balloonRise {
+      0% { transform: translateY(0) translateX(0); opacity: 0.95; }
+      100% { transform: translateY(-120vh) translateX(25px); opacity: 0.95; }
+    }
+    .candle-flame {
+      width: 12px; height: 18px; border-radius: 50% 50% 35% 35%;
+      background: radial-gradient(circle at 50% 70%, #fff 0%, #fde047 45%, #f97316 85%);
+      box-shadow: 0 0 14px #facc15, 0 0 24px #f97316;
+      animation: flicker .22s infinite alternate;
+    }
+    .candle-flame.out { opacity: 0; transform: scale(0.1); transition: all .35s ease; }
+    @keyframes flicker {
+      0% { transform: scale(1) rotate(-3deg); }
+      100% { transform: scale(1.12) rotate(3deg); }
+    }
+    .gift-box { transition: transform .25s ease; }
+    .gift-box.shake { animation: giftShake .55s ease; }
+    @keyframes giftShake {
+      0%,100% { transform: rotate(0); }
+      20% { transform: rotate(-10deg) scale(1.06); }
+      40% { transform: rotate(10deg) scale(1.08); }
+      60% { transform: rotate(-8deg) scale(1.06); }
+      80% { transform: rotate(8deg) scale(1.04); }
+    }
+
+    /* Alarm Bell Pulse */
+    .bell-ring { animation: bellRing 2.2s infinite; }
+    @keyframes bellRing {
+      0%, 85%, 100% { transform: rotate(0); }
+      88% { transform: rotate(14deg); }
+      92% { transform: rotate(-12deg); }
+      96% { transform: rotate(8deg); }
+    }
+
+    /* Print Styles */
+    @media print {
+      #bg-canvas, .bg-orb, #sidebar, #topbar, #mobile-bottom-bar, #floating-ai-btn, #ai-drawer, #toast-container, .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      body.printing-modal #print-modal { display: block !important; position: static !important; background: #fff !important; padding: 0 !important; }
+      body.printing-modal #print-modal-box { box-shadow: none !important; border: none !important; max-width: 100% !important; width: 100% !important; max-height: none !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Dynamic Soft-Blue Background -->
+  <canvas id="bg-canvas"></canvas>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="login-screen" class="relative z-20 min-h-[100dvh] flex items-center justify-center p-4">
+    <div class="app-card w-full max-w-md p-6 sm:p-8 space-y-5">
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 flex items-center justify-center shadow-xl shadow-sky-500/30 text-white">
+          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18l-7 7m7-7l7 7M5 21h14"/></svg>
+        </div>
+        <h1 class="text-xl font-black text-slate-800 dark:text-white">تراز ۳۶۰ — پارس پامچال</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-300 leading-5">
+          سامانه جامع حسابداری، بهای تمام‌شده و مدیریت<br/>
+          <strong class="text-sky-700 dark:text-sky-300">شرکت تولیدی رزین پارس پامچال</strong> (رنگ‌های صنعتی و دریایی)
+        </p>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold mb-1">نام کاربری (انگلیسی)</label>
+          <input id="login-user" type="text" class="app-input" placeholder="admin / mobina / sales" autocomplete="username" required />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">رمز عبور</label>
+          <input id="login-pass" type="password" class="app-input" placeholder="1234" autocomplete="current-password" required />
+        </div>
+        <div id="login-error" class="hidden text-xs text-rose-600 font-bold bg-rose-50 dark:bg-rose-900/30 p-2.5 rounded-xl"></div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-l from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-extrabold text-sm shadow-lg shadow-sky-600/30 transition">
+          ورود به سامانه
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2">
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 text-center font-semibold">ورود سریع با کاربران تعریف‌شده (رمز همه: 1234):</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="quickLogin('admin','1234')" class="p-2 rounded-xl bg-sky-50 dark:bg-sky-900/40 border border-sky-200 dark:border-sky-800 text-center hover:scale-[1.02] transition">
+            <div class="text-xs font-extrabold text-sky-700 dark:text-sky-300">admin</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">ادمین کامل</div>
+          </button>
+          <button type="button" onclick="quickLogin('mobina','1234')" class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-200 dark:border-indigo-800 text-center hover:scale-[1.02] transition">
+            <div class="text-xs font-extrabold text-indigo-700 dark:text-indigo-300">mobina</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">حسابداری</div>
+          </button>
+          <button type="button" onclick="quickLogin('sales','1234')" class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/40 border border-emerald-200 dark:border-emerald-800 text-center hover:scale-[1.02] transition">
+            <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">sales</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">فروش</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-shell" class="hidden relative z-10 min-h-[100dvh] flex w-full">
+    <!-- Mobile Drawer Overlay -->
+    <div id="mobile-overlay" class="fixed inset-0 bg-slate-950/60 z-40 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 right-0 z-50 h-[100dvh] w-72 bg-[#081a33]/95 backdrop-blur-xl text-slate-100 flex flex-col border-l border-sky-500/20 transform translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
+      <div class="p-4 border-b border-sky-500/20 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/30 font-black text-white">ت</div>
+          <div class="min-w-0">
+            <div class="font-extrabold text-sm text-white truncate">تراز ۳۶۰ <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-400/20 text-sky-300">پارس پامچال</span></div>
+            <div class="text-[11px] text-sky-200/70 truncate">تولید رنگ‌های صنعتی و دریایی</div>
+          </div>
+        </div>
+        <button class="lg:hidden text-slate-300 hover:text-white p-2" onclick="toggleSidebar(false)">✕</button>
+      </div>
+
+      <div class="px-4 py-2.5 bg-sky-950/50 border-b border-sky-500/15 flex items-center justify-between text-xs">
+        <div>
+          <div id="sidebar-user-name" class="font-bold text-white">ادمین سیستم</div>
+          <div id="sidebar-user-role" class="text-[10px] text-sky-300">دسترسی کامل</div>
+        </div>
+        <button onclick="logout()" class="cur-danger px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 text-[11px] font-bold">خروج</button>
+      </div>
+
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3 space-y-1">
+        <div class="px-2 py-1 text-[10px] font-bold text-sky-300/60">مرکز فرماندهی</div>
+        <button class="nav-btn active" data-view="dashboard" data-roles="admin,mobina,sales" onclick="switchView('dashboard')"><span>📊</span><span>داشبورد مدیریتی</span></button>
+        <button class="nav-btn cur-ai" data-view="ai-assistant" data-roles="admin,mobina,sales" onclick="switchView('ai-assistant')"><span>✨</span><span class="flex-1">دستیار هوشمند حسابداری</span><span class="text-[9px] px-1.5 py-0.5 rounded bg-violet-500/30 text-violet-200 font-bold">AI</span></button>
+
+        <div class="px-2 pt-2.5 pb-1 text-[10px] font-bold text-sky-300/60">حسابداری و گزارشات</div>
+        <button class="nav-btn" data-view="journal" data-roles="admin,mobina" onclick="switchView('journal')"><span>📝</span><span>دفتر روزنامه و ثبت سند</span></button>
+        <button class="nav-btn" data-view="ledger" data-roles="admin,mobina" onclick="switchView('ledger')"><span>⚖️</span><span>دفتر کل و تراز آزمایشی</span></button>
+        <button class="nav-btn" data-view="statements" data-roles="admin,mobina" onclick="switchView('statements')"><span>📑</span><span>صورت سود و زیان و ترازنامه</span></button>
+        <button class="nav-btn" data-view="costing" data-roles="admin,mobina" onclick="switchView('costing')"><span>🎨</span><span>بهای تمام‌شده رنگ‌ها (BOM)</span></button>
+
+        <div class="px-2 pt-2.5 pb-1 text-[10px] font-bold text-sky-300/60">فروش، چک‌ها و نقدینگی</div>
+        <button class="nav-btn" data-view="sales" data-roles="admin,mobina,sales" onclick="switchView('sales')"><span>🧾</span><span>فروش، فاکتور و پورسانت</span></button>
+        <button class="nav-btn cur-alarm" data-view="checks" data-roles="admin,mobina,sales" onclick="switchView('checks')"><span>💳</span><span class="flex-1">چک‌ها و آلارم سررسید</span><span id="nav-check-badge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-rose-500 text-white font-bold">0</span></button>
+        <button class="nav-btn" data-view="ai-pay" data-roles="admin,mobina" onclick="switchView('ai-pay')"><span>🤖</span><span>اولویت‌بندی هوشمند پرداخت</span></button>
+
+        <div class="px-2 pt-2.5 pb-1 text-[10px] font-bold text-sky-300/60">منابع انسانی و مدیریت</div>
+        <button class="nav-btn cur-party" data-view="personnel" data-roles="admin,mobina,sales" onclick="switchView('personnel')"><span>🎂</span><span class="flex-1">پرسنل، قرارداد و تولدها</span><span id="nav-bday-badge" class="hidden text-[10px] px-1.5 py-0.5 rounded-full bg-pink-500 text-white font-bold">🎉</span></button>
+        <button class="nav-btn" data-view="admin" data-roles="admin" onclick="switchView('admin')"><span>🔐</span><span>کاربران، بستن حساب و بکاپ</span></button>
+      </nav>
+
+      <div class="p-3 border-t border-sky-500/15 text-[11px] text-sky-200/70 flex items-center justify-between">
+        <span>امروز: <strong id="sidebar-today" class="num-fa text-white">1405/09/27</strong></span>
+        <span id="engine-balance-pill" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">تراز ✓</span>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="flex-1 flex flex-col min-w-0 pb-20 lg:pb-6">
+      <!-- TOPBAR -->
+      <header id="topbar" class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/85 backdrop-blur-xl border-b border-sky-200/60 dark:border-sky-900/60 px-3 sm:px-5 py-2.5 space-y-2 no-print">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button class="lg:hidden p-2 rounded-xl bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-200" onclick="toggleSidebar(true)">☰</button>
+            <div class="min-w-0">
+              <h2 id="page-title" class="text-sm sm:text-base font-extrabold truncate">داشبورد مدیریتی</h2>
+              <div id="active-range-label" class="text-[11px] text-sky-700 dark:text-sky-300 font-semibold truncate">بازه گزارش: ۵ آبان ۱۴۰۳ تا ۷ آذر ۱۴۰۵</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+            <!-- Exact Daily Jalali Filter Button -->
+            <button onclick="openDateFilterModal()" class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
+              <span>📅</span><span class="hidden sm:inline">بازه تاریخ روزانه</span>
+            </button>
+
+            <!-- Alarm Bell Dropdown -->
+            <div class="relative">
+              <button onclick="toggleAlarmsDropdown()" class="cur-alarm relative p-2 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 hover:bg-amber-200" title="آلارم چک‌ها، قراردادها و تولدها">
+                <span id="bell-icon" class="inline-block">🔔</span>
+                <span id="alarm-count-badge" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+              </button>
+              <div id="alarms-dropdown" class="hidden absolute left-0 mt-2 w-80 sm:w-96 app-card p-3 shadow-2xl z-50 space-y-2 max-h-[70vh] overflow-y-auto">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-700">
+                  <span class="font-extrabold text-xs">🔔 مرکز آلارم‌های هوشمند پارس پامچال</span>
+                  <button onclick="playAlarmChime()" class="text-[11px] text-sky-600 font-bold hover:underline">🔊 تست صدا</button>
+                </div>
+                <div id="alarms-dropdown-list" class="space-y-2 text-xs"></div>
+              </div>
+            </div>
+
+            <!-- Background Motion Toggle -->
+            <button id="bg-motion-btn" onclick="toggleBgMotion()" class="p-2 rounded-xl bg-sky-100/80 dark:bg-slate-800 text-xs" title="توقف/ادامه حرکت پس‌زمینه">🌊</button>
+
+            <!-- Currency Switch -->
+            <button id="currency-btn" onclick="toggleCurrency()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-200">تومان</button>
+
+            <!-- Theme Toggle -->
+            <button id="theme-btn" onclick="toggleTheme()" class="p-2 rounded-xl bg-sky-100/80 dark:bg-slate-800 text-xs" title="تغییر تم روشن/تاریک">🌙</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEWS CONTAINER -->
+      <main class="p-3 sm:p-5 space-y-5 flex-1">
+
+        <!-- ==================== 1. DASHBOARD ==================== -->
+        <section id="view-dashboard" class="view-section active space-y-4">
+          <!-- Today's Birthday Banner -->
+          <div id="dash-bday-banner" class="hidden rounded-2xl p-4 bg-gradient-to-l from-pink-600 via-fuchsia-600 to-indigo-600 text-white shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="text-3xl">🎂</div>
+              <div>
+                <div class="font-extrabold text-sm">امروز تولد همکار عزیزمان در تولیدی رزین پارس پامچال است!</div>
+                <div id="dash-bday-text" class="text-xs text-pink-100 mt-0.5"></div>
+              </div>
+            </div>
+            <button id="dash-bday-btn" class="cur-party px-4 py-2 rounded-xl bg-white text-pink-700 font-extrabold text-xs shadow hover:scale-105 transition shrink-0">
+              🎉 باز کردن صفحه جشن تولد
+            </button>
+          </div>
+
+          <!-- KPI Cards -->
+          <div id="dash-kpis" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 gap-3.5"></div>
+
+          <!-- Urgent Checks Alarm Strip -->
+          <div id="dash-check-strip" class="app-card p-3.5 border-r-4 border-r-rose-500 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+            <div class="text-xs">
+              <span class="font-extrabold text-rose-600 dark:text-rose-400">🚨 وضعیت آلارم سررسید چک‌ها: </span>
+              <span id="dash-check-summary">در حال بررسی...</span>
+            </div>
+            <button onclick="switchView('checks')" class="cur-alarm px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold shrink-0">مدیریت چک‌ها ←</button>
+          </div>
+
+          <!-- Charts -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="app-card p-4 lg:col-span-2">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="font-bold text-sm">روند درآمد، بهای تمام‌شده و سود (بر اساس بازه تاریخ انتخابی)</h3>
+                  <p class="text-[11px] text-slate-500">محاسبه زنده از دفتر روزنامه پارس پامچال</p>
+                </div>
+              </div>
+              <div class="h-64"><canvas id="chart-monthly"></canvas></div>
+            </div>
+            <div class="app-card p-4">
+              <h3 class="font-bold text-sm mb-1">ترکیب فروش رنگ‌های صنعتی و دریایی</h3>
+              <p class="text-[11px] text-slate-500 mb-3">سهم هر محصول از درآمد فروش</p>
+              <div class="h-64 flex items-center justify-center"><canvas id="chart-mix"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. JOURNAL & VOUCHERS ==================== -->
+        <section id="view-journal" class="view-section space-y-4">
+          <div class="app-card p-4">
+            <h3 class="font-bold text-sm mb-3">📝 ثبت سند حسابداری دوبل جدید</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">تاریخ سند (شمسی YYYY/MM/DD)</label>
+                <input id="v-date" type="text" class="app-input num-fa" value="1405/09/27" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold mb-1">شرح کلی سند</label>
+                <input id="v-desc" type="text" class="app-input" placeholder="مثلاً: فروش رنگ اپوکسی دریایی به شرکت کشتیرانی" />
+              </div>
+            </div>
+            <div class="table-responsive mb-3">
+              <table class="acct-table">
+                <colgroup>
+                  <col style="width: 34%;" />
+                  <col style="width: 26%;" />
+                  <col style="width: 17%;" />
+                  <col style="width: 17%;" />
+                  <col style="width: 6%;" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>سرفصل حساب</th>
+                    <th>شرح آرتیکل</th>
+                    <th class="num-col">بدهکار</th>
+                    <th class="num-col">بستانکار</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="voucher-lines-tbody"></tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="2">جمع کل سند (ترازبندی خودکار)</td>
+                    <td id="v-sum-dr" class="num-col text-sky-700 dark:text-sky-300">۰</td>
+                    <td id="v-sum-cr" class="num-col text-indigo-700 dark:text-indigo-300">۰</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button onclick="addVoucherLine()" class="px-3.5 py-2 rounded-xl bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-200 text-xs font-bold">+ افزودن ردیف</button>
+              <span id="v-balance-status" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">تراز ✓</span>
+              <button onclick="saveManualVoucher()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">ثبت نهایی سند</button>
+            </div>
+          </div>
+
+          <div class="app-card overflow-hidden">
+            <div class="p-4 border-b border-slate-200/70 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-sm">دفتر روزنامه (فیلترشده بر اساس بازه تاریخ)</h3>
+                <p id="journal-count-label" class="text-[11px] text-slate-500"></p>
+              </div>
+              <div class="flex gap-2 flex-wrap">
+                <input id="journal-search" type="text" class="app-input !w-48" placeholder="جستجو در اسناد..." oninput="renderJournal()" />
+                <button onclick="exportJournalCsv()" class="cur-print px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">📥 خروجی اکسل (CSV)</button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="acct-table">
+                <colgroup>
+                  <col style="width: 10%;" />
+                  <col style="width: 13%;" />
+                  <col style="width: 39%;" />
+                  <col style="width: 15%;" />
+                  <col style="width: 15%;" />
+                  <col style="width: 8%;" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>شماره</th>
+                    <th>تاریخ</th>
+                    <th>شرح سند</th>
+                    <th class="num-col">جمع بدهکار</th>
+                    <th class="num-col">جمع بستانکار</th>
+                    <th>چاپ</th>
+                  </tr>
+                </thead>
+                <tbody id="journal-tbody"></tbody>
+                <tfoot id="journal-tfoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. LEDGER & TRIAL BALANCE ==================== -->
+        <section id="view-ledger" class="view-section space-y-5">
+          <div class="app-card p-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <h3 class="font-bold text-sm">دفتر کل و معین (گردش حساب در بازه انتخابی)</h3>
+              <select id="ledger-account-select" class="app-input !w-72" onchange="renderLedger()"></select>
+            </div>
+            <div class="table-responsive">
+              <table class="acct-table">
+                <colgroup>
+                  <col style="width: 10%;" />
+                  <col style="width: 13%;" />
+                  <col style="width: 32%;" />
+                  <col style="width: 15%;" />
+                  <col style="width: 15%;" />
+                  <col style="width: 15%;" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>سند</th>
+                    <th>تاریخ</th>
+                    <th>شرح عملیات</th>
+                    <th class="num-col">بدهکار</th>
+                    <th class="num-col">بستانکار</th>
+                    <th class="num-col">مانده</th>
+                  </tr>
+                </thead>
+                <tbody id="ledger-tbody"></tbody>
+                <tfoot id="ledger-tfoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="app-card overflow-hidden">
+            <div class="p-4 border-b border-slate-200/70 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-sm">تراز آزمایشی ۶ ستونی (ترازبندی دقیق ستون‌های بدهکار و بستانکار)</h3>
+                <p class="text-[11px] text-slate-500">محاسبه دقیق در بازه تاریخ روزانه انتخاب‌شده</p>
+              </div>
+              <button onclick="exportTrialBalanceCsv()" class="cur-print px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">📥 اکسل تراز آزمایشی</button>
+            </div>
+            <div class="table-responsive">
+              <table class="acct-table">
+                <colgroup>
+                  <col style="width: 9%;" />
+                  <col style="width: 27%;" />
+                  <col style="width: 16%;" />
+                  <col style="width: 16%;" />
+                  <col style="width: 16%;" />
+                  <col style="width: 16%;" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>کد</th>
+                    <th>عنوان حساب</th>
+                    <th class="num-col">گردش بدهکار</th>
+                    <th class="num-col">گردش بستانکار</th>
+                    <th class="num-col">مانده بدهکار</th>
+                    <th class="num-col">مانده بستانکار</th>
+                  </tr>
+                </thead>
+                <tbody id="tb-tbody"></tbody>
+                <tfoot id="tb-tfoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 4. FINANCIAL STATEMENTS ==================== -->
+        <section id="view-statements" class="view-section space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="app-card p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-sm">صورت سود و زیان (در بازه تاریخ انتخابی)</h3>
+                <button onclick="printIncomeStatement()" class="cur-print px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-200 text-xs font-bold">🖨️ چاپ</button>
+              </div>
+              <div class="table-responsive">
+                <table class="acct-table">
+                  <colgroup><col style="width: 65%;" /><col style="width: 35%;" /></colgroup>
+                  <thead><tr><th>سرفصل</th><th class="num-col">مبلغ</th></tr></thead>
+                  <tbody id="stmt-income-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="app-card p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-sm">ترازنامه (صورت وضعیت مالی)</h3>
+                <div class="flex items-center gap-2">
+                  <span id="bs-balance-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold"></span>
+                  <button onclick="printBalanceSheet()" class="cur-print px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-200 text-xs font-bold">🖨️ چاپ</button>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="acct-table">
+                  <colgroup><col style="width: 65%;" /><col style="width: 35%;" /></colgroup>
+                  <thead><tr><th>سرفصل</th><th class="num-col">مبلغ</th></tr></thead>
+                  <tbody id="stmt-balance-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 5. INDUSTRIAL PAINT COSTING (BOM) ==================== -->
+        <section id="view-costing" class="view-section space-y-4">
+          <div class="app-card p-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm">🎨 بهای تمام‌شده رنگ‌های صنعتی و دریایی (BOM)</h3>
+              <p class="text-xs text-slate-500">محاسبه رزین، پیگمنت، حلال، قوطی، دستمزد، سربار و ضایعات میکسر</p>
+            </div>
+            <button onclick="openModal('bom-modal')" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">+ فرمول رنگ جدید</button>
+          </div>
+          <div id="bom-cards" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ==================== 6. SALES & COMMISSIONS ==================== -->
+        <section id="view-sales" class="view-section space-y-4">
+          <div class="app-card p-4">
+            <h3 class="font-bold text-sm mb-3">🧾 ثبت فاکتور فروش رنگ صنعتی / دریایی (با صدور سند خودکار)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+              <div><label class="block text-xs font-semibold mb-1">مشتری / کارفرما</label><input id="sale-customer" type="text" class="app-input" placeholder="مثلاً: کشتیرانی والفجر" /></div>
+              <div><label class="block text-xs font-semibold mb-1">محصول</label><select id="sale-product" class="app-input"></select></div>
+              <div><label class="block text-xs font-semibold mb-1">تعداد (سطل/بشکه)</label><input id="sale-qty" type="number" min="1" value="10" class="app-input" /></div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">کارشناس فروش</label>
+                <select id="sale-rep" class="app-input">
+                  <option value="واحد فروش (سارا مرادی)">سارا مرادی (۳٪)</option>
+                  <option value="واحد فروش (امیر رضایی)">امیر رضایی (۲.۵٪)</option>
+                </select>
+              </div>
+              <div><button onclick="createSalesInvoice()" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">ثبت فاکتور</button></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="app-card overflow-hidden lg:col-span-2">
+              <div class="p-4 border-b border-slate-200/70 dark:border-slate-700"><h3 class="font-bold text-sm">فاکتورهای فروش (در بازه تاریخ انتخابی)</h3></div>
+              <div class="table-responsive">
+                <table class="acct-table">
+                  <thead><tr><th>شماره</th><th>تاریخ</th><th>مشتری</th><th>محصول</th><th class="num-col">مبلغ کل</th><th>چاپ</th></tr></thead>
+                  <tbody id="sales-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="app-card overflow-hidden">
+              <div class="p-4 border-b border-slate-200/70 dark:border-slate-700"><h3 class="font-bold text-sm">پورسانت فروش</h3></div>
+              <div class="table-responsive">
+                <table class="acct-table">
+                  <thead><tr><th>فروشنده</th><th class="num-col">فروش</th><th class="num-col">پورسانت</th></tr></thead>
+                  <tbody id="commissions-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 7. CHECKS & ALARMS ==================== -->
+        <section id="view-checks" class="view-section space-y-4">
+          <div class="app-card p-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm">💳 مدیریت چک‌های دریافتنی و پرداختنی + سیستم آلارم سررسید</h3>
+              <p class="text-xs text-slate-500">پایش خودکار سررسید گذشته (قرمز)، فوری تا ۳ روز (نارنجی) و هشدار تا ۷ روز (زرد)</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="playAlarmChime()" class="cur-alarm px-3 py-2 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold">🔊 صدای آلارم</button>
+              <button onclick="openModal('check-modal')" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">+ ثبت چک جدید</button>
+            </div>
+          </div>
+
+          <div class="app-card overflow-hidden">
+            <div class="table-responsive">
+              <table class="acct-table">
+                <thead>
+                  <tr>
+                    <th>نوع</th>
+                    <th>شماره صیاد</th>
+                    <th>طرف حساب</th>
+                    <th>بانک</th>
+                    <th>سررسید</th>
+                    <th class="num-col">مبلغ</th>
+                    <th>آلارم / وضعیت</th>
+                    <th>عملیات</th>
+                  </tr>
+                </thead>
+                <tbody id="checks-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 8. AI PAYMENT PRIORITIZATION ==================== -->
+        <section id="view-ai-pay" class="view-section space-y-4">
+          <div class="app-card p-4 grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-bold mb-1">بودجه پرداخت امروز (<span class="unit-label">تومان</span>)</label>
+              <input id="ai-budget-input" type="number" class="app-input" oninput="renderAiPay()" />
+            </div>
+            <div class="p-3 rounded-xl bg-sky-50 dark:bg-sky-900/30 text-xs">
+              نقدینگی فعلی بانک: <strong id="ai-pay-cash" class="num-fa text-emerald-600"></strong>
+            </div>
+            <button onclick="executeRecommendedPayments()" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">⚡ پرداخت منتخب‌ها و صدور سند</button>
+          </div>
+
+          <div class="app-card overflow-hidden">
+            <div class="table-responsive">
+              <table class="acct-table">
+                <thead>
+                  <tr><th>رتبه / امتیاز</th><th>شرح تعهد</th><th>ذینفع</th><th>سررسید</th><th class="num-col">مبلغ</th><th>توصیه هوش مصنوعی</th><th>عملیات</th></tr>
+                </thead>
+                <tbody id="ai-pay-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 9. PERSONNEL, CONTRACTS & BIRTHDAYS ==================== -->
+        <section id="view-personnel" class="view-section space-y-4">
+          <div class="app-card p-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm">👥 پرسنل، قراردادها و یادآور تولدهای تولیدی رزین پارس پامچال</h3>
+              <p class="text-xs text-slate-500">یادآوری خودکار انقضای قراردادها (زیر ۳۰ روز) و جشن تولد همکاران</p>
+            </div>
+            <button onclick="openAddEmpModal()" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">+ افزودن پرسنل جدید</button>
+          </div>
+
+          <div id="personnel-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ==================== 10. AI ACCOUNTING ASSISTANT ==================== -->
+        <section id="view-ai-assistant" class="view-section space-y-4">
+          <div class="app-card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-extrabold text-base flex items-center gap-2">✨ دستیار هوش مصنوعی حسابداری پارس پامچال</h3>
+                <p class="text-xs text-slate-500">پاسخگویی هوشمند درباره نحوه کار با سیستم، قوانین بدهکار/بستانکار و تحلیل زنده ارقام مالی شما</p>
+              </div>
+              <button onclick="clearAiChat()" class="text-xs text-rose-500 font-bold hover:underline">پاک کردن گفتگو</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="askAi('وضعیت چک‌های فوری چطوره؟')" class="cur-ai px-3 py-1.5 rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-200 text-xs font-semibold">وضعیت چک‌های فوری چطوره؟</button>
+              <button onclick="askAi('چطور گزارش از ۵ آبان ۱۴۰۳ تا ۷ آذر ۱۴۰۵ بگیرم؟')" class="cur-ai px-3 py-1.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-200 text-xs font-semibold">چطور گزارش از ۵ آبان ۱۴۰۳ تا ۷ آذر ۱۴۰۵ بگیرم؟</button>
+              <button onclick="askAi('قانون بدهکار و بستانکار رو ساده توضیح بده')" class="cur-ai px-3 py-1.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 text-xs font-semibold">قانون بدهکار و بستانکار</button>
+              <button onclick="askAi('اولویت پرداخت امروز و وضعیت نقدینگی چیه؟')" class="cur-ai px-3 py-1.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 text-xs font-semibold">اولویت پرداخت امروز چیه؟</button>
+              <button onclick="askAi('تولد کی نزدیکه و قرارداد کی تموم میشه؟')" class="cur-ai px-3 py-1.5 rounded-full bg-pink-100 dark:bg-pink-900/50 text-pink-800 dark:text-pink-200 text-xs font-semibold">تولد کی نزدیکه؟</button>
+            </div>
+            <div id="ai-main-chat" class="h-80 overflow-y-auto p-3.5 rounded-2xl bg-sky-50/70 dark:bg-slate-900/70 border border-sky-200/60 dark:border-slate-700 space-y-3 text-xs"></div>
+            <form onsubmit="submitAiForm(event,'ai-main-input')" class="flex gap-2">
+              <input id="ai-main-input" type="text" class="app-input" placeholder="سوال خود را درباره حسابداری، گزارشات یا اعداد شرکت بپرسید..." required />
+              <button type="submit" class="cur-ai px-5 py-2 rounded-xl bg-gradient-to-l from-violet-600 to-sky-600 text-white text-xs font-extrabold shrink-0">ارسال</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ==================== 11. ADMIN, USERS & BACKUP ==================== -->
+        <section id="view-admin" class="view-section space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Users & Roles -->
+            <div class="app-card p-4 space-y-3">
+              <h3 class="font-bold text-sm">👤 مدیریت کاربران و سطوح دسترسی</h3>
+              <div class="space-y-2 text-xs">
+                <div class="p-3 rounded-xl bg-sky-50 dark:bg-sky-900/30 flex justify-between items-center">
+                  <div><strong>admin</strong> — ادمین سیستم (دسترسی کامل)</div>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">فعال</span>
+                </div>
+                <div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 flex justify-between items-center">
+                  <div><strong>mobina</strong> — حسابداری (مبینا)</div>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">فعال</span>
+                </div>
+                <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 flex justify-between items-center">
+                  <div><strong>sales / فروش</strong> — واحد فروش</div>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">فعال</span>
+                </div>
+                <div class="p-3 rounded-xl border border-dashed border-sky-400 bg-white/50 dark:bg-slate-800/40 flex justify-between items-center">
+                  <div><strong>نقش مدیریت (Management)</strong><div class="text-[11px] text-slate-500">آماده افزودن در نسخه بعدی</div></div>
+                  <button onclick="showToast('بخش نقش مدیریت برای نسخه بعدی رزرو شده است.', 'info')" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 font-bold">رزرو شده</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Year-End Closing & Backup -->
+            <div class="app-card p-4 space-y-3">
+              <h3 class="font-bold text-sm">⚙️ تاریخ جاری سیستم، بستن حساب‌ها و بکاپ</h3>
+              <div class="flex gap-2 items-end">
+                <div class="flex-1">
+                  <label class="block text-xs font-semibold mb-1">تاریخ امروز سیستم (برای تست آلارم چک و تولد)</label>
+                  <input id="admin-today-input" type="text" class="app-input num-fa" />
+                </div>
+                <button onclick="updateTodayDate()" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">اعمال</button>
+              </div>
+              <div class="pt-2 border-t border-slate-200 dark:border-slate-700 flex flex-wrap gap-2">
+                <button onclick="executeYearEndClosing()" class="cur-danger px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">🔐 بستن حساب‌های موقت</button>
+                <button onclick="downloadBackupJson()" class="cur-print px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">⬇️ بکاپ JSON</button>
+                <label class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer">
+                  ⬆️ بازیابی JSON<input type="file" accept=".json" class="hidden" onchange="restoreBackupJson(event)" />
+                </label>
+                <button onclick="resetDemoData()" class="cur-danger px-3.5 py-2 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold">🔄 بازنشانی داده‌ها</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="app-card overflow-hidden">
+            <div class="p-4 border-b border-slate-200/70 dark:border-slate-700"><h3 class="font-bold text-sm">📜 گزارش فعالیت کاربران (Audit Log)</h3></div>
+            <div class="table-responsive max-h-64 overflow-y-auto">
+              <table class="acct-table">
+                <thead><tr><th>زمان</th><th>کاربر</th><th>بخش</th><th>عملیات</th></tr></thead>
+                <tbody id="audit-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- MOBILE BOTTOM TAB BAR -->
+    <nav id="mobile-bottom-bar" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/92 dark:bg-slate-900/95 backdrop-blur-xl border-t border-sky-200 dark:border-sky-900 grid grid-cols-5 py-1.5 px-1 text-[10px] font-bold no-print">
+      <button onclick="switchView('dashboard')" class="flex flex-col items-center gap-0.5 py-1 text-sky-700 dark:text-sky-300"><span class="text-base">📊</span><span>داشبورد</span></button>
+      <button onclick="switchView('journal')" class="flex flex-col items-center gap-0.5 py-1 text-slate-600 dark:text-slate-300"><span class="text-base">📝</span><span>اسناد</span></button>
+      <button onclick="switchView('checks')" class="flex flex-col items-center gap-0.5 py-1 text-slate-600 dark:text-slate-300"><span class="text-base">💳</span><span>چک‌ها</span></button>
+      <button onclick="switchView('personnel')" class="flex flex-col items-center gap-0.5 py-1 text-slate-600 dark:text-slate-300"><span class="text-base">🎂</span><span>پرسنل</span></button>
+      <button onclick="toggleAiDrawer(true)" class="flex flex-col items-center gap-0.5 py-1 text-violet-600 dark:text-violet-300"><span class="text-base">✨</span><span>هوش مصنوعی</span></button>
+    </nav>
+  </div>
+
+  <!-- FLOATING AI BUTTON (Desktop) -->
+  <button id="floating-ai-btn" onclick="toggleAiDrawer(true)" class="hidden cur-ai fixed bottom-6 left-6 z-40 w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-600 via-indigo-600 to-sky-500 text-white shadow-2xl shadow-indigo-600/40 items-center justify-center text-2xl hover:scale-110 transition no-print" title="دستیار هوش مصنوعی حسابداری">
+    ✨
+  </button>
+
+  <!-- SLIDE-OVER AI DRAWER -->
+  <div id="ai-drawer" class="fixed inset-y-0 left-0 z-50 w-full max-w-md bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl shadow-2xl border-r border-sky-200 dark:border-slate-700 transform -translate-x-full transition-transform duration-200 flex flex-col no-print">
+    <div class="p-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-gradient-to-l from-violet-600 to-sky-600 text-white">
+      <div>
+        <div class="font-extrabold text-sm">✨ دستیار هوشمند پارس پامچال</div>
+        <div class="text-[11px] text-sky-100">راهنمای سیستم و تحلیل زنده مالی</div>
+      </div>
+      <button onclick="toggleAiDrawer(false)" class="p-2 rounded-lg bg-white/15 hover:bg-white/25">✕</button>
+    </div>
+    <div class="p-2.5 border-b border-slate-200 dark:border-slate-800 flex gap-1.5 overflow-x-auto">
+      <button onclick="askAi('وضعیت چک‌های فوری چطوره؟')" class="px-2.5 py-1 rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-200 text-[11px] font-bold shrink-0">چک‌های فوری</button>
+      <button onclick="askAi('چطور گزارش از ۵ آبان ۱۴۰۳ تا ۷ آذر ۱۴۰۵ بگیرم؟')" class="px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-200 text-[11px] font-bold shrink-0">فیلتر تاریخ</button>
+      <button onclick="askAi('اولویت پرداخت امروز چیه؟')" class="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 text-[11px] font-bold shrink-0">اولویت پرداخت</button>
+    </div>
+    <div id="ai-drawer-chat" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 text-xs"></div>
+    <form onsubmit="submitAiForm(event,'ai-drawer-input')" class="p-3 border-t border-slate-200 dark:border-slate-700 flex gap-2">
+      <input id="ai-drawer-input" type="text" class="app-input" placeholder="سوال خود را بنویسید..." required />
+      <button type="submit" class="px-4 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold shrink-0">ارسال</button>
+    </form>
+  </div>
+
+  <!-- ==================== FULL-SCREEN BIRTHDAY CELEBRATION ==================== -->
+  <div id="birthday-overlay">
+    <canvas id="bday-canvas"></canvas>
+    <div id="balloons-layer" class="fixed inset-0 pointer-events-auto z-10 overflow-hidden"></div>
+
+    <div class="relative z-20 max-w-2xl mx-auto min-h-[100dvh] flex flex-col items-center justify-center p-5 text-center text-white space-y-5 pointer-events-none">
+      <button onclick="closeBirthdayPage()" class="pointer-events-auto fixed top-4 left-4 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur">✕ بازگشت به داشبورد</button>
+
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-500/30 border border-pink-400/50 text-pink-200 text-xs font-bold">
+        🎉 جشن تولد خانواده شرکت تولیدی رزین پارس پامچال 🎉
+      </div>
+
+      <h2 id="bday-emp-name" class="text-3xl sm:text-4xl font-black bg-gradient-to-l from-amber-300 via-pink-300 to-sky-300 bg-clip-text text-transparent">
+        تولدت مبارک!
+      </h2>
+      <p id="bday-emp-role" class="text-sm text-sky-200"></p>
+
+      <!-- Interactive Cake with Flickering Candles -->
+      <div class="pointer-events-auto flex flex-col items-center space-y-3 my-2">
+        <div onclick="blowCandles()" class="cur-party relative cursor-pointer select-none p-4 rounded-3xl bg-white/10 backdrop-blur border border-white/20 hover:scale-105 transition">
+          <div class="flex justify-center gap-4 mb-1">
+            <div class="flex flex-col items-center"><div class="candle-flame"></div><div class="w-2.5 h-8 bg-pink-400 rounded-sm"></div></div>
+            <div class="flex flex-col items-center"><div class="candle-flame"></div><div class="w-2.5 h-9 bg-sky-400 rounded-sm"></div></div>
+            <div class="flex flex-col items-center"><div class="candle-flame"></div><div class="w-2.5 h-8 bg-amber-400 rounded-sm"></div></div>
+          </div>
+          <div class="w-44 h-10 bg-gradient-to-r from-pink-400 via-rose-300 to-pink-400 rounded-t-2xl border-b-4 border-white"></div>
+          <div class="w-52 h-12 bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-200 rounded-b-2xl mx-auto shadow-lg"></div>
+          <div id="cake-hint" class="text-[11px] text-amber-200 mt-2 font-bold">روی کیک کلیک کن تا شمع‌ها فوت بشن! 🌬️</div>
+        </div>
+      </div>
+
+      <!-- Interactive Gift Box -->
+      <div class="pointer-events-auto flex flex-col items-center space-y-2">
+        <button id="gift-box-btn" onclick="openGiftBox()" class="cur-party gift-box text-6xl hover:scale-110 transition" title="برای باز کردن هدیه کلیک کنید">🎁</button>
+        <div id="gift-message" class="hidden max-w-md p-4 rounded-2xl bg-white/15 backdrop-blur border border-amber-300/40 text-xs leading-6 text-amber-100"></div>
+      </div>
+
+      <!-- Controls -->
+      <div class="pointer-events-auto flex flex-wrap justify-center gap-2 pt-2">
+        <button onclick="blowCandles()" class="cur-party px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold">🌬️ فوت کردن شمع‌ها</button>
+        <button onclick="launchFireworksBurst()" class="cur-party px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-extrabold">🎆 آتش‌بازی!</button>
+        <button id="bday-music-btn" onclick="toggleBirthdayMusic()" class="cur-party px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">🎵 پخش آهنگ تولدت مبارک</button>
+        <button onclick="copyBirthdayGreeting()" class="cur-print px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold">📋 کپی متن تبریک</button>
+      </div>
+      <div class="text-[11px] text-sky-300/80">نکته: روی بادکنک‌ها کلیک کن تا بترکن 🎈 یا هر جای صفحه بزن تا آتش‌بازی بشه!</div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Exact Daily Jalali Date Filter Modal -->
+  <div id="date-filter-modal" class="modal-backdrop">
+    <div class="app-card w-full max-w-lg p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-sm">📅 فیلتر دقیق روزانه گزارشات (تاریخ شمسی)</h3>
+        <button onclick="closeModal('date-filter-modal')" class="p-1 text-slate-400">✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="p-3 rounded-xl bg-sky-50 dark:bg-sky-900/30 space-y-2">
+          <div class="text-xs font-bold text-sky-800 dark:text-sky-200">از تاریخ (روز / ماه / سال)</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <select id="df-from-d" class="app-input !px-1.5 !text-xs"></select>
+            <select id="df-from-m" class="app-input !px-1.5 !text-xs"></select>
+            <select id="df-from-y" class="app-input !px-1.5 !text-xs"></select>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 space-y-2">
+          <div class="text-xs font-bold text-indigo-800 dark:text-indigo-200">تا تاریخ (روز / ماه / سال)</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <select id="df-to-d" class="app-input !px-1.5 !text-xs"></select>
+            <select id="df-to-m" class="app-input !px-1.5 !text-xs"></select>
+            <select id="df-to-y" class="app-input !px-1.5 !text-xs"></select>
+          </div>
+        </div>
+      </div>
+      <div class="space-y-1.5">
+        <div class="text-[11px] font-bold text-slate-500">بازه‌های آماده پرکاربرد:</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="applyPresetRange('1403/08/05','1405/09/07')" class="px-2.5 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold">۵ آبان ۱۴۰۳ الی ۷ آذر ۱۴۰۵</button>
+          <button onclick="applyPresetRange('1403/01/01','1405/12/29')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">کل بازه (۱۴۰۳ تا ۱۴۰۵)</button>
+          <button onclick="applyPresetRange('1405/01/01','1405/12/29')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">سال ۱۴۰۵</button>
+          <button onclick="applyPresetRange('1404/01/01','1404/12/29')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">سال ۱۴۰۴</button>
+          <button onclick="applyPresetRange('1403/01/01','1403/12/30')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">سال ۱۴۰۳</button>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="applyDateFilterFromSelectors()" class="px-5 py-2 rounded-xl bg-sky-600 text-white text-xs font-extrabold">اعمال فیلتر روی کل گزارشات</button>
+        <button onclick="closeModal('date-filter-modal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Check Modal -->
+  <div id="check-modal" class="modal-backdrop">
+    <div class="app-card w-full max-w-md p-5 space-y-3">
+      <h3 class="font-bold text-sm">ثبت چک صیادی جدید</h3>
+      <select id="chk-type" class="app-input"><option value="دریافتی">چک دریافتی (از مشتری)</option><option value="پرداختی">چک پرداختی (به تأمین‌کننده)</option></select>
+      <input id="chk-sayad" type="text" class="app-input num-fa" placeholder="شماره صیاد ۱۶ رقمی" />
+      <input id="chk-party" type="text" class="app-input" placeholder="نام طرف حساب" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="chk-bank" type="text" class="app-input" placeholder="نام بانک" value="بانک ملت" />
+        <input id="chk-due" type="text" class="app-input num-fa" placeholder="سررسید 1405/09/29" value="1405/09/29" />
+      </div>
+      <input id="chk-amount" type="number" class="app-input" placeholder="مبلغ (تومان)" />
+      <div class="flex justify-end gap-2">
+        <button onclick="saveNewCheck()" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">ثبت چک</button>
+        <button onclick="closeModal('check-modal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Employee Modal -->
+  <div id="emp-modal" class="modal-backdrop">
+    <div class="app-card w-full max-w-md p-5 space-y-2.5">
+      <h3 class="font-bold text-sm">افزودن پرسنل پارس پامچال</h3>
+      <input id="emp-name" type="text" class="app-input" placeholder="نام و نام خانوادگی" />
+      <input id="emp-role" type="text" class="app-input" placeholder="سمت و واحد (مثلاً: کارشناس آزمایشگاه رنگ)" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="emp-bday" type="text" class="app-input num-fa" placeholder="تولد 1372/09/27" value="1374/09/27" />
+        <input id="emp-cend" type="text" class="app-input num-fa" placeholder="پایان قرارداد 1405/10/15" value="1405/10/15" />
+      </div>
+      <input id="emp-salary" type="number" class="app-input" placeholder="حقوق ماهانه (تومان)" value="24000000" />
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="saveNewEmployee()" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">ذخیره پرسنل</button>
+        <button onclick="closeModal('emp-modal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add BOM Modal -->
+  <div id="bom-modal" class="modal-backdrop">
+    <div class="app-card w-full max-w-md p-5 space-y-2.5">
+      <h3 class="font-bold text-sm">افزودن فرمول تولید رنگ جدید</h3>
+      <input id="bom-name" type="text" class="app-input" placeholder="نام رنگ (مثلاً: رنگ اپوکسی تانک)" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="bom-mat" type="number" class="app-input" placeholder="رزین و پیگمنت" />
+        <input id="bom-labor" type="number" class="app-input" placeholder="دستمزد مستقیم" />
+        <input id="bom-over" type="number" class="app-input" placeholder="سربار و انرژی" />
+        <input id="bom-pack" type="number" class="app-input" placeholder="حلب / قوطی" />
+        <input id="bom-waste" type="number" class="app-input" placeholder="ضایعات (%)" value="3" />
+        <input id="bom-price" type="number" class="app-input" placeholder="قیمت فروش" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="saveNewBom()" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">ثبت فرمول</button>
+        <button onclick="closeModal('bom-modal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print Modal -->
+  <div id="print-modal" class="modal-backdrop">
+    <div id="print-modal-box" class="app-card w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 dark:border-slate-700 no-print">
+        <h3 class="font-bold text-sm">پیش‌نمایش چاپ رسمی — تولیدی رزین پارس پامچال</h3>
+        <div class="flex gap-2">
+          <button onclick="triggerOfficialPrint()" class="px-4 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">🖨️ چاپ / PDF</button>
+          <button onclick="closeModal('print-modal')" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">بستن</button>
+        </div>
+      </div>
+      <div id="print-content"></div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <!-- ==================== CORE APPLICATION SCRIPT ==================== -->
+  <script>
+    const STORAGE_KEY = 'taraz360_parspamchal_v3';
+    const J_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+    const USERS = {
+      admin:  { pass: '1234', name: 'ادمین سیستم', role: 'admin',  roleLabel: 'دسترسی کامل سازمانی' },
+      mobina: { pass: '1234', name: 'مبینا',        role: 'mobina', roleLabel: 'حسابداری' },
+      sales:  { pass: '1234', name: 'واحد فروش',    role: 'sales',  roleLabel: 'فروش و مشتریان' }
+    };
+    const VIEW_TITLES = {
+      dashboard: 'داشبورد مدیریتی', journal: 'دفتر روزنامه و ثبت سند', ledger: 'دفتر کل و تراز آزمایشی',
+      statements: 'صورت سود و زیان و ترازنامه', costing: 'بهای تمام‌شده رنگ‌های صنعتی و دریایی',
+      sales: 'فروش، فاکتور و پورسانت', checks: 'چک‌های دریافتنی و پرداختنی + آلارم',
+      'ai-pay': 'اولویت‌بندی هوشمند پرداخت‌ها', personnel: 'پرسنل، قراردادها و جشن تولد',
+      'ai-assistant': 'دستیار هوش مصنوعی حسابداری', admin: 'مدیریت کاربران، بستن حساب و بکاپ'
+    };
+
+    let state = null;
+    let charts = {};
+    let currentBdayEmp = null;
+    let bdayMusicPlaying = false;
+    let bdayMusicTimer = null;
+    let bdayAnimId = null;
+    let balloonTimer = null;
+    let bgPaused = false;
+
+    // ==================== JALALI DATE UTILITIES ====================
+    function parseJalali(str) {
+      const m = String(str || '').trim().match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+      if (!m) return { y: 1405, m: 9, d: 27 };
+      return { y: +m[1], m: +m[2], d: +m[3] };
+    }
+    function jalaliToInt(str) {
+      const { y, m, d } = parseJalali(str);
+      return y * 10000 + m * 100 + d;
+    }
+    function jalaliToDays(str) {
+      const { y, m, d } = parseJalali(str);
+      const mDays = m <= 6 ? (m - 1) * 31 : 186 + (m - 7) * 30;
+      return y * 365 + mDays + d;
+    }
+    function diffJalaliDays(targetStr, baseStr) {
+      return jalaliToDays(targetStr) - jalaliToDays(baseStr);
+    }
+    function formatJalaliPretty(str) {
+      const { y, m, d } = parseJalali(str);
+      return `${d.toLocaleString('fa-IR')} ${J_MONTHS[m - 1] || ''} ${y.toLocaleString('fa-IR').replace(/٬/g, '')}`;
+    }
+    function isDateInRange(dateStr) {
+      const v = jalaliToInt(dateStr);
+      return v >= jalaliToInt(state.dateFrom) && v <= jalaliToInt(state.dateTo);
+    }
+
+    // ==================== INITIAL DATA (1403 to 1405) ====================
+    function createInitialState() {
+      const accounts = [
+        { code: '1101', name: 'موجودی نقد و بانک ملت/تجارت', type: 'asset', normal: 'dr' },
+        { code: '1102', name: 'حساب‌های دریافتنی تجاری (مشتریان رنگ)', type: 'asset', normal: 'dr' },
+        { code: '1103', name: 'اسناد دریافتنی (چک‌های صیادی مشتریان)', type: 'asset', normal: 'dr' },
+        { code: '1104', name: 'موجودی مواد اولیه (رزین، پیگمنت، حلال) و محصول', type: 'asset', normal: 'dr' },
+        { code: '1201', name: 'ماشین‌آلات میکسر و خط تولید رنگ', type: 'asset', normal: 'dr' },
+        { code: '2101', name: 'حساب‌های پرداختنی تأمین‌کنندگان رزین', type: 'liability', normal: 'cr' },
+        { code: '2102', name: 'اسناد پرداختنی (چک‌های صیادی صادره)', type: 'liability', normal: 'cr' },
+        { code: '2103', name: 'بیمه و مالیات پرداختنی', type: 'liability', normal: 'cr' },
+        { code: '3101', name: 'سرمایه ثبت‌شده شرکت پارس پامچال', type: 'equity', normal: 'cr' },
+        { code: '3102', name: 'سود (زیان) انباشته', type: 'equity', normal: 'cr' },
+        { code: '4101', name: 'فروش رنگ‌های صنعتی (پلی‌یورتان و آلکید)', type: 'revenue', normal: 'cr' },
+        { code: '4102', name: 'فروش رنگ‌های دریایی و ضدخزه (اپوکسی)', type: 'revenue', normal: 'cr' },
+        { code: '5101', name: 'بهای تمام‌شده رنگ‌های فروش‌رفته', type: 'cogs', normal: 'dr' },
+        { code: '6101', name: 'هزینه حقوق و دستمزد پرسنل تولید و اداری', type: 'expense', normal: 'dr' },
+        { code: '6102', name: 'هزینه انرژی، اجاره و حمل‌ونقل', type: 'expense', normal: 'dr' },
+        { code: '6103', name: 'هزینه فروش، بازاریابی و پورسانت', type: 'expense', normal: 'dr' }
+      ];
+
+      const vouchers = [
+        {
+          id: 1001, date: '1403/08/01', desc: 'سند افتتاحیه دوره — شرکت تولیدی رزین پارس پامچال',
+          lines: [
+            { code: '1101', desc: 'موجودی افتتاحیه بانک', dr: 950000000, cr: 0 },
+            { code: '1102', desc: 'مطالبات انتقالی', dr: 380000000, cr: 0 },
+            { code: '1103', desc: 'چک‌های دریافتنی', dr: 420000000, cr: 0 },
+            { code: '1104', desc: 'موجودی رزین و رنگ انبار', dr: 1450000000, cr: 0 },
+            { code: '1201', desc: 'خط تولید و میکسرها', dr: 2800000000, cr: 0 },
+            { code: '2101', desc: 'بدهی تأمین‌کنندگان', dr: 0, cr: 520000000 },
+            { code: '2102', desc: 'چک‌های پرداختنی', dr: 0, cr: 380000000 },
+            { code: '3101', desc: 'سرمایه ثبت‌شده', dr: 0, cr: 4500000000 },
+            { code: '3102', desc: 'سود انباشته', dr: 0, cr: 600000000 }
+          ]
+        },
+        {
+          id: 1002, date: '1403/08/05', desc: 'فروش رنگ اپوکسی دریایی به شرکت کشتی‌سازی بندرعباس',
+          lines: [
+            { code: '1101', desc: 'دریافت نقدی', dr: 320000000, cr: 0 },
+            { code: '1102', desc: 'مانده نسیه مشتری', dr: 160000000, cr: 0 },
+            { code: '4102', desc: 'فروش رنگ دریایی', dr: 0, cr: 480000000 },
+            { code: '5101', desc: 'بهای تمام‌شده', dr: 270000000, cr: 0 },
+            { code: '1104', desc: 'خروج از انبار', dr: 0, cr: 270000000 }
+          ]
+        },
+        {
+          id: 1003, date: '1403/10/18', desc: 'فروش رنگ پلی‌یورتان صنعتی به صنایع فلزی کاوه',
+          lines: [
+            { code: '1101', desc: 'واریز بانکی', dr: 410000000, cr: 0 },
+            { code: '4101', desc: 'فروش رنگ صنعتی', dr: 0, cr: 410000000 },
+            { code: '5101', desc: 'بهای تمام‌شده', dr: 235000000, cr: 0 },
+            { code: '1104', desc: 'خروج از انبار', dr: 0, cr: 235000000 }
+          ]
+        },
+        {
+          id: 1004, date: '1403/11/25', desc: 'هزینه حقوق، بیمه و انرژی زمستان ۱۴۰۳',
+          lines: [
+            { code: '6101', desc: 'حقوق پرسنل', dr: 185000000, cr: 0 },
+            { code: '6102', desc: 'برق و گاز کارخانه', dr: 48000000, cr: 0 },
+            { code: '1101', desc: 'پرداخت بانکی', dr: 0, cr: 205000000 },
+            { code: '2103', desc: 'بیمه و مالیات', dr: 0, cr: 28000000 }
+          ]
+        },
+        {
+          id: 1005, date: '1404/02/14', desc: 'خرید رزین اپوکسی و پیگمنت تیتانیوم',
+          lines: [
+            { code: '1104', desc: 'ورود مواد اولیه', dr: 640000000, cr: 0 },
+            { code: '1101', desc: 'پرداخت نقدی', dr: 0, cr: 400000000 },
+            { code: '2101', desc: 'مانده پرداختنی', dr: 0, cr: 240000000 }
+          ]
+        },
+        {
+          id: 1006, date: '1404/04/20', desc: 'فروش رنگ ضدخزه کشتی (آنتی‌فولینگ) به کشتیرانی والفجر',
+          lines: [
+            { code: '1101', desc: 'دریافت نقدی', dr: 540000000, cr: 0 },
+            { code: '1103', desc: 'چک صیادی مشتری', dr: 220000000, cr: 0 },
+            { code: '4102', desc: 'فروش رنگ دریایی', dr: 0, cr: 760000000 },
+            { code: '5101', desc: 'بهای تمام‌شده', dr: 425000000, cr: 0 },
+            { code: '1104', desc: 'خروج از انبار', dr: 0, cr: 425000000 }
+          ]
+        },
+        {
+          id: 1007, date: '1404/07/12', desc: 'فروش پرایمر زینک ریچ و تینر اپوکسی به پالایشگاه پارس',
+          lines: [
+            { code: '1101', desc: 'واریز بانکی', dr: 610000000, cr: 0 },
+            { code: '4101', desc: 'فروش رنگ صنعتی', dr: 0, cr: 610000000 },
+            { code: '5101', desc: 'بهای تمام‌شده', dr: 340000000, cr: 0 },
+            { code: '1104', desc: 'خروج از انبار', dr: 0, cr: 340000000 }
+          ]
+        },
+        {
+          id: 1008, date: '1404/09/28', desc: 'هزینه‌های عملیاتی و حقوق سال ۱۴۰۴',
+          lines: [
+            { code: '6101', desc: 'حقوق و دستمزد', dr: 260000000, cr: 0 },
+            { code: '6102', desc: 'انرژی و حمل‌ونقل', dr: 65000000, cr: 0 },
+            { code: '6103', desc: 'پورسانت فروش', dr: 42000000, cr: 0 },
+            { code: '1101', desc: 'پرداخت از بانک', dr: 0, cr: 367000000 }
+          ]
+        },
+        {
+          id: 1009, date: '1405/03/15', desc: 'خرید رزین آلکید و حلال‌های صنعتی',
+          lines: [
+            { code: '1104', desc: 'ورود مواد اولیه', dr: 780000000, cr: 0 },
+            { code: '1101', desc: 'پرداخت نقدی', dr: 0, cr: 520000000 },
+            { code: '2102', desc: 'صدور چک صیادی', dr: 0, cr: 260000000 }
+          ]
+        },
+        {
+          id: 1010, date: '1405/06/22', desc: 'فروش عمده رنگ اپوکسی دریایی به اسکله شهید رجایی',
+          lines: [
+            { code: '1101', desc: 'دریافت نقدی', dr: 690000000, cr: 0 },
+            { code: '1102', desc: 'حساب دریافتنی', dr: 240000000, cr: 0 },
+            { code: '4102', desc: 'فروش رنگ دریایی', dr: 0, cr: 930000000 },
+            { code: '5101', desc: 'بهای تمام‌شده', dr: 515000000, cr: 0 },
+            { code: '1104', desc: 'خروج از انبار', dr: 0, cr: 515000000 }
+          ]
+        },
+        {
+          id: 1011, date: '1405/09/07', desc: 'فروش رنگ پلی‌یورتان و رزین آلکید به سازه‌های دریایی خلیج فارس',
+          lines: [
+            { code: '1101', desc: 'واریز نقدی', dr: 580000000, cr: 0 },
+            { code: '4101', desc: 'فروش رنگ صنعتی', dr: 0, cr: 580000000 },
+            { code: '5101', desc: 'بهای تمام‌شده', dr: 320000000, cr: 0 },
+            { code: '1104', desc: 'خروج از انبار', dr: 0, cr: 320000000 }
+          ]
+        },
+        {
+          id: 1012, date: '1405/09/20', desc: 'پرداخت حقوق و هزینه‌های جاری آذر ۱۴۰۵',
+          lines: [
+            { code: '6101', desc: 'حقوق آذر ۱۴۰۵', dr: 210000000, cr: 0 },
+            { code: '6102', desc: 'انرژی و حمل', dr: 52000000, cr: 0 },
+            { code: '6103', desc: 'بازاریابی و فروش', dr: 35000000, cr: 0 },
+            { code: '1101', desc: 'پرداخت از بانک', dr: 0, cr: 297000000 }
+          ]
+        }
+      ];
+
+      return {
+        currentUser: null,
+        today: '1405/09/27',
+        dateFrom: '1403/08/05',
+        dateTo: '1405/09/07',
+        currency: 'toman',
+        theme: 'light',
+        budgetToday: 450000000,
+        nextVoucherId: 1013,
+        accounts,
+        vouchers,
+        boms: [
+          { id: 'B1', name: 'رنگ اپوکسی دریایی ضدخوردگی (سطل ۲۰ کیلویی)', mat: 4200000, labor: 650000, over: 480000, pack: 320000, waste: 3, price: 7800000 },
+          { id: 'B2', name: 'رنگ ضدخزه کشتی — آنتی‌فولینگ (سطل ۲۰ کیلویی)', mat: 5600000, labor: 720000, over: 550000, pack: 340000, waste: 3.5, price: 9900000 },
+          { id: 'B3', name: 'رنگ پلی‌یورتان صنعتی دو جزئی (سطل ۲۰ کیلویی)', mat: 3900000, labor: 580000, over: 420000, pack: 300000, waste: 2.5, price: 7200000 },
+          { id: 'B4', name: 'پرایمر زینک ریچ اپوکسی (سطل ۱۵ کیلویی)', mat: 4800000, labor: 540000, over: 390000, pack: 280000, waste: 2, price: 8400000 },
+          { id: 'B5', name: 'رزین آلکید صنعتی باکیفیت (بشکه ۵۰ کیلویی)', mat: 7400000, labor: 850000, over: 620000, pack: 550000, waste: 2, price: 12900000 },
+          { id: 'B6', name: 'تینر اپوکسی مخصوص دریایی (گالن ۲۰ لیتری)', mat: 1850000, labor: 240000, over: 190000, pack: 210000, waste: 1.5, price: 3650000 }
+        ],
+        sales: [
+          { id: 'INV-401', date: '1403/08/05', customer: 'کشتی‌سازی بندرعباس', product: 'رنگ اپوکسی دریایی ضدخوردگی (سطل ۲۰ کیلویی)', qty: 60, total: 468000000, rep: 'واحد فروش (سارا مرادی)', rate: 0.03 },
+          { id: 'INV-402', date: '1404/04/20', customer: 'کشتیرانی والفجر', product: 'رنگ ضدخزه کشتی — آنتی‌فولینگ (سطل ۲۰ کیلویی)', qty: 75, total: 742500000, rep: 'واحد فروش (امیر رضایی)', rate: 0.025 },
+          { id: 'INV-403', date: '1405/09/07', customer: 'سازه‌های دریایی خلیج فارس', product: 'رنگ پلی‌یورتان صنعتی دو جزئی (سطل ۲۰ کیلویی)', qty: 80, total: 576000000, rep: 'واحد فروش (سارا مرادی)', rate: 0.03 }
+        ],
+        checks: [
+          { id: 'CH-1', type: 'پرداختی', sayad: '9910456712340088', party: 'پتروشیمی تأمین رزین پارس', bank: 'بانک ملت', due: '1405/09/25', amount: 260000000, status: 'در جریان' },
+          { id: 'CH-2', type: 'دریافتی', sayad: '8845120093412011', party: 'کشتیرانی والفجر', bank: 'بانک تجارت', due: '1405/09/28', amount: 340000000, status: 'در جریان' },
+          { id: 'CH-3', type: 'پرداختی', sayad: '7712098845123099', party: 'شرکت پیگمنت و حلال آریا', bank: 'بانک سامان', due: '1405/10/02', amount: 145000000, status: 'در جریان' },
+          { id: 'CH-4', type: 'دریافتی', sayad: '6623901122334455', party: 'اسکله شهید رجایی', bank: 'بانک ملی', due: '1405/10/18', amount: 240000000, status: 'در جریان' }
+        ],
+        obligations: [
+          { id: 'OB-1', title: 'چک صیادی خرید رزین اپوکسی', vendor: 'پتروشیمی تأمین رزین پارس', amount: 260000000, daysLeft: 0, cat: 'legal', paid: false, acc: '2102' },
+          { id: 'OB-2', title: 'تأمین پیگمنت تیتانیوم خط تولید رنگ دریایی', vendor: 'پیگمنت آریا', amount: 145000000, daysLeft: 2, cat: 'production', paid: false, acc: '2101' },
+          { id: 'OB-3', title: 'فاکتور قوطی و حلب بسته‌بندی (۴٪ تخفیف نقدی)', vendor: 'فلزکار صنعت', amount: 95000000, daysLeft: 5, cat: 'discount', paid: false, acc: '2101' },
+          { id: 'OB-4', title: 'حمل‌ونقل و باربری محموله جنوب', vendor: 'باربری خلیج فارس', amount: 65000000, daysLeft: 14, cat: 'general', paid: false, acc: '2101' }
+        ],
+        personnel: [
+          { id: 'E1', name: 'مبینا مینایی', role: 'حسابداری ارشد', bday: '1376/09/27', contractEnd: '1406/03/31', salary: 28000000 },
+          { id: 'E2', name: 'مهندس علی کریمی', role: 'سرپرست تولید رنگ‌های دریایی', bday: '1369/09/30', contractEnd: '1405/10/10', salary: 34000000 },
+          { id: 'E3', name: 'سارا مرادی', role: 'کارشناس فروش صنعتی', bday: '1374/10/03', contractEnd: '1405/12/29', salary: 25000000 },
+          { id: 'E4', name: 'رضا حسینی', role: 'کنترل کیفیت و آزمایشگاه رزین', bday: '1371/04/15', contractEnd: '1405/09/20', salary: 27000000 }
+        ],
+        aiChat: [
+          { role: 'ai', text: 'سلام! من دستیار هوش مصنوعی سامانه حسابداری تولیدی رزین پارس پامچال هستم. هر سوالی درباره نحوه کار با سیستم، قوانین بدهکار و بستانکار، فیلتر تاریخ روزانه، آلارم چک‌ها یا تحلیل اعداد شرکت دارید بپرسید.' }
+        ],
+        auditLog: [
+          { time: '1405/09/27 09:00', user: 'سیستم', module: 'راه‌اندازی', action: 'بارگذاری موفق سامانه تراز ۳۶۰ تولیدی رزین پارس پامچال' }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        state = raw ? JSON.parse(raw) : createInitialState();
+      } catch { state = createInitialState(); }
+    }
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+    function logAudit(module, action) {
+      const u = state.currentUser ? state.currentUser.name : 'سیستم';
+      state.auditLog.unshift({ time: state.today, user: u, module, action });
+      if (state.auditLog.length > 80) state.auditLog.pop();
+    }
+
+    function fmtMoney(v) {
+      const mult = state.currency === 'rial' ? 10 : 1;
+      return Math.round((v || 0) * mult).toLocaleString('fa-IR');
+    }
+    function fmtMoneyUnit(v) { return `${fmtMoney(v)} ${state.currency === 'rial' ? 'ریال' : 'تومان'}`; }
+    function showToast(msg, type = 'success') {
+      const cls = { success: 'bg-emerald-600', error: 'bg-rose-600', info: 'bg-sky-600', warning: 'bg-amber-600' };
+      const el = document.createElement('div');
+      el.className = `toast-item ${cls[type] || cls.info}`;
+      el.textContent = msg;
+      document.getElementById('toast-container').appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    // ==================== AUTHENTICATION ====================
+    function quickLogin(u, p) {
+      document.getElementById('login-user').value = u;
+      document.getElementById('login-pass').value = p;
+      handleLogin(new Event('submit'));
+    }
+    function handleLogin(e) {
+      e.preventDefault();
+      let u = document.getElementById('login-user').value.trim().toLowerCase();
+      const p = document.getElementById('login-pass').value.trim();
+      if (u === 'فروش') u = 'sales';
+      if (u === 'مبینا') u = 'mobina';
+      if (u === 'ادمین') u = 'admin';
+      const rec = USERS[u];
+      const err = document.getElementById('login-error');
+      if (!rec || rec.pass !== p) {
+        err.textContent = 'نام کاربری یا رمز عبور اشتباه است. (کاربران: admin, mobina, sales | رمز: 1234)';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      state.currentUser = { username: u, ...rec };
+      logAudit('ورود', `ورود کاربر ${rec.name} (${u})`);
+      saveState();
+      enterApp();
+    }
+    function enterApp() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('floating-ai-btn').classList.remove('hidden');
+      document.getElementById('floating-ai-btn').classList.add('hidden', 'lg:flex');
+      document.getElementById('sidebar-user-name').textContent = state.currentUser.name;
+      document.getElementById('sidebar-user-role').textContent = state.currentUser.roleLabel;
+      applyRolePermissions();
+      recalculateAndRender();
+      switchView('dashboard');
+      showToast(`خوش آمدید ${state.currentUser.name}!`, 'success');
+    }
+    function logout() {
+      state.currentUser = null;
+      saveState();
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('floating-ai-btn').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      toggleSidebar(false);
+    }
+    function applyRolePermissions() {
+      const role = state.currentUser?.role || 'sales';
+      document.querySelectorAll('#sidebar-nav .nav-btn').forEach(btn => {
+        const allowed = (btn.dataset.roles || '').split(',').includes(role);
+        btn.style.display = allowed ? 'flex' : 'none';
+      });
+    }
+
+    // ==================== ACCOUNTING ENGINE (DATE-RANGE AWARE) ====================
+    function getFilteredVouchers() {
+      return state.vouchers.filter(v => isDateInRange(v.date));
+    }
+    function computeFinancials() {
+      const map = {};
+      state.accounts.forEach(a => map[a.code] = { ...a, sumDr: 0, sumCr: 0, balance: 0 });
+      const filtered = getFilteredVouchers();
+      // For balance sheet accounts, include all vouchers up to dateTo; for P&L accounts, filter strictly between dateFrom..dateTo
+      state.vouchers.forEach(v => {
+        const inRange = isDateInRange(v.date);
+        const upToEnd = jalaliToInt(v.date) <= jalaliToInt(state.dateTo);
+        v.lines.forEach(l => {
+          const a = map[l.code];
+          if (!a) return;
+          const isPL = ['revenue', 'cogs', 'expense'].includes(a.type);
+          if ((isPL && inRange) || (!isPL && upToEnd)) {
+            a.sumDr += Number(l.dr || 0);
+            a.sumCr += Number(l.cr || 0);
+          }
+        });
+      });
+      Object.values(map).forEach(a => a.balance = a.normal === 'dr' ? (a.sumDr - a.sumCr) : (a.sumCr - a.sumDr));
+      const sumT = t => Object.values(map).filter(a => a.type === t).reduce((s, a) => s + a.balance, 0);
+      const revenue = sumT('revenue'), cogs = sumT('cogs'), expenses = sumT('expense');
+      const grossProfit = revenue - cogs, netProfit = grossProfit - expenses;
+      const assets = sumT('asset'), liabilities = sumT('liability'), equityBase = sumT('equity');
+      // Full-history balance check for Balance Sheet equation
+      const fullMap = {};
+      state.accounts.forEach(a => fullMap[a.code] = { ...a, bal: 0 });
+      state.vouchers.forEach(v => {
+        if (jalaliToInt(v.date) > jalaliToInt(state.dateTo)) return;
+        v.lines.forEach(l => {
+          const a = fullMap[l.code];
+          if (!a) return;
+          a.bal += a.normal === 'dr' ? (l.dr - l.cr) : (l.cr - l.dr);
+        });
+      });
+      const cumNetProfit = Object.values(fullMap).filter(a => a.type === 'revenue').reduce((s,a)=>s+a.bal,0)
+        - Object.values(fullMap).filter(a => a.type === 'cogs' || a.type === 'expense').reduce((s,a)=>s+a.bal,0);
+      const totalEquity = equityBase + cumNetProfit;
+      const isBalanced = Math.abs(assets - (liabilities + totalEquity)) < 2;
+
+      return {
+        acc: map, filtered, revenue, cogs, expenses, grossProfit, netProfit,
+        assets, liabilities, equityBase, cumNetProfit, totalEquity,
+        cash: map['1101']?.balance || 0,
+        ar: (map['1102']?.balance || 0) + (map['1103']?.balance || 0),
+        isBalanced
+      };
+    }
+
+    function postVoucher(date, desc, lines, moduleName = 'دفتر روزنامه') {
+      const dr = lines.reduce((s, l) => s + Number(l.dr || 0), 0);
+      const cr = lines.reduce((s, l) => s + Number(l.cr || 0), 0);
+      if (Math.abs(dr - cr) > 1 || dr <= 0) { showToast('خطا: سند تراز نیست!', 'error'); return null; }
+      const v = { id: state.nextVoucherId++, date, desc, lines };
+      state.vouchers.push(v);
+      logAudit(moduleName, `ثبت سند #${v.id}: ${desc}`);
+      saveState();
+      recalculateAndRender();
+      return v;
+    }
+
+    // ==================== ALARMS ENGINE (CHECKS + CONTRACTS + BIRTHDAYS) ====================
+    function getAlarms() {
+      const alarms = [];
+      // 1. Birthdays
+      const { m: tm, d: td } = parseJalali(state.today);
+      state.personnel.forEach(e => {
+        const { m: bm, d: bd } = parseJalali(e.bday);
+        if (bm === tm && bd === td) {
+          alarms.push({ type: 'bday', level: 'party', title: `🎂 امروز تولد ${e.name} است!`, text: `${e.role} — برای باز کردن صفحه جشن تولد کلیک کنید.`, action: () => openBirthdayPage(e.id) });
+        } else {
+          const dDiff = diffJalaliDays(`${parseJalali(state.today).y}/${String(bm).padStart(2,'0')}/${String(bd).padStart(2,'0')}`, state.today);
+          if (dDiff > 0 && dDiff <= 7) {
+            alarms.push({ type: 'bday', level: 'info', title: `🎈 ${dDiff} روز تا تولد ${e.name}`, text: `تاریخ تولد: ${formatJalaliPretty(e.bday)}`, action: () => switchView('personnel') });
+          }
+        }
+        // 2. Contracts
+        const cDiff = diffJalaliDays(e.contractEnd, state.today);
+        if (cDiff < 0) {
+          alarms.push({ type: 'contract', level: 'critical', title: `📄 قرارداد ${e.name} منقضی شده!`, text: `پایان قرارداد: ${e.contractEnd}`, action: () => switchView('personnel') });
+        } else if (cDiff <= 30) {
+          alarms.push({ type: 'contract', level: 'warning', title: `📄 ${cDiff} روز تا پایان قرارداد ${e.name}`, text: `تاریخ انقضا: ${e.contractEnd}`, action: () => switchView('personnel') });
+        }
+      });
+      // 3. Checks
+      state.checks.filter(c => c.status === 'در جریان').forEach(c => {
+        const diff = diffJalaliDays(c.due, state.today);
+        if (diff < 0) {
+          alarms.push({ type: 'check', level: 'critical', title: `🚨 چک ${c.type} سررسید گذشته (${c.party})`, text: `مبلغ ${fmtMoneyUnit(c.amount)} — سررسید ${c.due}`, action: () => switchView('checks') });
+        } else if (diff <= 3) {
+          alarms.push({ type: 'check', level: 'urgent', title: `⏰ چک ${c.type} فوری (${diff === 0 ? 'امروز' : diff + ' روز دیگر'})`, text: `${c.party} — ${fmtMoneyUnit(c.amount)}`, action: () => switchView('checks') });
+        } else if (diff <= 7) {
+          alarms.push({ type: 'check', level: 'warning', title: `⚠️ چک ${c.type} در هفته آینده (${c.party})`, text: `سررسید ${c.due} — ${fmtMoneyUnit(c.amount)}`, action: () => switchView('checks') });
+        }
+      });
+      return alarms;
+    }
+
+    function playAlarmChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [880, 1174].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine'; osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.25);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.16);
+          osc.stop(ctx.currentTime + i * 0.16 + 0.28);
+        });
+      } catch {}
+    }
+
+    function toggleAlarmsDropdown() {
+      document.getElementById('alarms-dropdown').classList.toggle('hidden');
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderAlarmsUI() {
+      const alarms = getAlarms();
+      document.getElementById('alarm-count-badge').textContent = alarms.length;
+      document.getElementById('bell-icon').classList.toggle('bell-ring', alarms.length > 0);
+      const urgentChecks = alarms.filter(a => a.type === 'check').length;
+      document.getElementById('nav-check-badge').textContent = urgentChecks;
+      const bdayToday = state.personnel.find(e => {
+        const a = parseJalali(e.bday), b = parseJalali(state.today);
+        return a.m === b.m && a.d === b.d;
+      });
+      document.getElementById('nav-bday-badge').classList.toggle('hidden', !bdayToday);
+
+      const listEl = document.getElementById('alarms-dropdown-list');
+      listEl.innerHTML = alarms.length ? alarms.map((a, idx) => {
+        const cls = a.level === 'critical' ? 'bg-rose-50 dark:bg-rose-900/30 border-rose-300'
+          : a.level === 'urgent' ? 'bg-orange-50 dark:bg-orange-900/30 border-orange-300'
+          : a.level === 'party' ? 'bg-pink-50 dark:bg-pink-900/30 border-pink-300'
+          : 'bg-amber-50 dark:bg-amber-900/30 border-amber-300';
+        return `<div onclick="triggerAlarmAction(${idx})" class="p-2.5 rounded-xl border ${cls} cursor-pointer hover:opacity-90">
+          <div class="font-bold">${a.title}</div>
+          <div class="text-[11px] opacity-80 mt-0.5">${a.text}</div>
+        </div>`;
+      }).join('') : '<div class="text-center py-4 text-emerald-600 font-bold">هیچ آلارم فعالی وجود ندارد ✓</div>';
+      window._currentAlarms = alarms;
+
+      // Dashboard Birthday Banner
+      const banner = document.getElementById('dash-bday-banner');
+      if (bdayToday) {
+        banner.classList.remove('hidden');
+        document.getElementById('dash-bday-text').textContent = `تولد «${bdayToday.name}» (${bdayToday.role}) — ${formatJalaliPretty(state.today)}`;
+        document.getElementById('dash-bday-btn').onclick = () => openBirthdayPage(bdayToday.id);
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      // Dashboard Check Strip
+      document.getElementById('dash-check-summary').textContent = urgentChecks
+        ? `${urgentChecks} چک صیادی در وضعیت سررسید گذشته یا نزدیک به سررسید قرار دارد.`
+        : 'تمام چک‌های صیادی در وضعیت ایمن هستند.';
+    }
+    function triggerAlarmAction(idx) {
+      document.getElementById('alarms-dropdown').classList.add('hidden');
+      window._currentAlarms?.[idx]?.action?.();
+    }
+
+    function renderDashboard(fin) {
+      const kpis = [
+        { label: 'فروش خالص (در بازه)', val: fmtMoney(fin.revenue), sub: state.currency === 'rial' ? 'ریال' : 'تومان', icon: '🎨', grad: 'from-sky-500 to-blue-600' },
+        { label: 'سود خالص (در بازه)', val: fmtMoney(fin.netProfit), sub: fin.revenue ? `حاشیه: ${((fin.netProfit/fin.revenue)*100).toFixed(1)}٪` : '—', icon: '💎', grad: 'from-emerald-500 to-teal-600' },
+        { label: 'نقدینگی بانک', val: fmtMoney(fin.cash), sub: 'تا پایان بازه', icon: '🏦', grad: 'from-cyan-500 to-sky-600' },
+        { label: 'مطالبات و چک‌ها', val: fmtMoney(fin.ar), sub: 'دریافتنی مشتریان', icon: '🤝', grad: 'from-indigo-500 to-violet-600' },
+        { label: 'بهای تمام‌شده', val: fmtMoney(fin.cogs), sub: 'رزین و تولید رنگ', icon: '🏭', grad: 'from-amber-500 to-orange-600' },
+        { label: 'اسناد در بازه', val: fin.filtered.length.toLocaleString('fa-IR'), sub: 'سند حسابداری تراز', icon: '📑', grad: 'from-blue-600 to-indigo-700' }
+      ];
+      document.getElementById('dash-kpis').innerHTML = kpis.map(k => `
+        <div class="app-card kpi-card p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${k.label}</span>
+            <span class="w-8 h-8 rounded-xl bg-gradient-to-br ${k.grad} text-white flex items-center justify-center shadow">${k.icon}</span>
+          </div>
+          <div class="text-base sm:text-lg font-black num-fa">${k.val}</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${k.sub}</div>
+        </div>
+      `).join('');
+
+      // Chart 1: Yearly/Period Bar
+      const buckets = {};
+      fin.filtered.forEach(v => {
+        const key = v.date.slice(0, 7);
+        if (!buckets[key]) buckets[key] = { rev: 0, exp: 0 };
+        v.lines.forEach(l => {
+          const a = fin.acc[l.code];
+          if (!a) return;
+          if (a.type === 'revenue') buckets[key].rev += (l.cr - l.dr);
+          if (a.type === 'cogs' || a.type === 'expense') buckets[key].exp += (l.dr - l.cr);
+        });
+      });
+      const labels = Object.keys(buckets).sort();
+      renderChart('chart-monthly', 'bar', {
+        labels: labels.length ? labels : ['بدون داده'],
+        datasets: [
+          { label: 'درآمد فروش', data: labels.map(k => buckets[k].rev), backgroundColor: '#0284c7', borderRadius: 6 },
+          { label: 'بهای تمام‌شده و هزینه', data: labels.map(k => buckets[k].exp), backgroundColor: '#f43f5e', borderRadius: 6 },
+          { label: 'سود', data: labels.map(k => buckets[k].rev - buckets[k].exp), type: 'line', borderColor: '#10b981', tension: 0.35, borderWidth: 2.5 }
+        ]
+      });
+
+      // Chart 2: Industrial vs Marine Paint Sales
+      const revInd = fin.acc['4101']?.balance || 0;
+      const revMar = fin.acc['4102']?.balance || 0;
+      renderChart('chart-mix', 'doughnut', {
+        labels: ['رنگ‌های صنعتی (پلی‌یورتان/آلکید)', 'رنگ‌های دریایی و ضدخزه (اپوکسی)'],
+        datasets: [{ data: [revInd || 1, revMar || 1], backgroundColor: ['#0284c7', '#06b6d4'] }]
+      }, { cutout: '62%' });
+    }
+
+    function renderChart(id, type, data, extra = {}) {
+      const ctx = document.getElementById(id);
+      if (!ctx) return;
+      if (charts[id]) charts[id].destroy();
+      const dark = document.documentElement.classList.contains('dark');
+      charts[id] = new Chart(ctx, {
+        type, data,
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: dark ? '#cbd5e1' : '#334155', font: { family: 'Vazirmatn', size: 11 } } } },
+          scales: type === 'doughnut' ? {} : {
+            x: { ticks: { color: dark ? '#94a3b8' : '#475569', font: { family: 'Vazirmatn', size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: dark ? '#94a3b8' : '#475569', font: { family: 'Vazirmatn', size: 10 } }, grid: { color: dark ? '#1e293b' : '#e2e8f0' } }
+          },
+          ...extra
+        }
+      });
+    }
+
+    // ==================== JOURNAL ====================
+    function initVoucherLines() {
+      const tb = document.getElementById('voucher-lines-tbody');
+      if (tb.children.length === 0) { addVoucherLine(); addVoucherLine(); }
+    }
+    function addVoucherLine() {
+      const opts = state.accounts.map(a => `<option value="${a.code}">${a.code} - ${a.name}</option>`).join('');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><select class="app-input v-code">${opts}</select></td>
+        <td><input type="text" class="app-input v-ldesc" placeholder="شرح آرتیکل" /></td>
+        <td class="num-col"><input type="number" class="app-input v-dr text-left" value="0" oninput="updateVoucherTotals()" /></td>
+        <td class="num-col"><input type="number" class="app-input v-cr text-left" value="0" oninput="updateVoucherTotals()" /></td>
+        <td><button onclick="this.closest('tr').remove(); updateVoucherTotals();" class="cur-danger text-rose-500 font-bold px-2">✕</button></td>
+      `;
+      document.getElementById('voucher-lines-tbody').appendChild(tr);
+      updateVoucherTotals();
+    }
+    function updateVoucherTotals() {
+      let dr = 0, cr = 0;
+      document.querySelectorAll('#voucher-lines-tbody tr').forEach(tr => {
+        dr += Number(tr.querySelector('.v-dr').value || 0);
+        cr += Number(tr.querySelector('.v-cr').value || 0);
+      });
+      document.getElementById('v-sum-dr').textContent = fmtMoney(dr);
+      document.getElementById('v-sum-cr').textContent = fmtMoney(cr);
+      const st = document.getElementById('v-balance-status');
+      if (dr > 0 && dr === cr) { st.textContent = 'تراز ✓'; st.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700'; }
+      else { st.textContent = `اختلاف: ${fmtMoney(Math.abs(dr - cr))}`; st.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700'; }
+    }
+    function saveManualVoucher() {
+      const date = document.getElementById('v-date').value.trim() || state.today;
+      const desc = document.getElementById('v-desc').value.trim() || 'سند حسابداری دستی';
+      const lines = [];
+      document.querySelectorAll('#voucher-lines-tbody tr').forEach(tr => {
+        const dr = Number(tr.querySelector('.v-dr').value || 0);
+        const cr = Number(tr.querySelector('.v-cr').value || 0);
+        if (dr > 0 || cr > 0) lines.push({ code: tr.querySelector('.v-code').value, desc: tr.querySelector('.v-ldesc').value || desc, dr, cr });
+      });
+      if (postVoucher(date, desc, lines, 'دفتر روزنامه')) {
+        document.getElementById('v-desc').value = '';
+        document.getElementById('voucher-lines-tbody').innerHTML = '';
+        initVoucherLines();
+        showToast('سند حسابداری با موفقیت ثبت شد.', 'success');
+      }
+    }
+    function renderJournal() {
+      initVoucherLines();
+      const q = (document.getElementById('journal-search')?.value || '').trim();
+      const list = getFilteredVouchers().reverse().filter(v => !q || String(v.id).includes(q) || v.desc.includes(q));
+      document.getElementById('journal-count-label').textContent = `${list.length.toLocaleString('fa-IR')} سند در بازه ${formatJalaliPretty(state.dateFrom)} تا ${formatJalaliPretty(state.dateTo)}`;
+      let sumDr = 0, sumCr = 0;
+      document.getElementById('journal-tbody').innerHTML = list.map(v => {
+        const dr = v.lines.reduce((s, l) => s + Number(l.dr || 0), 0);
+        const cr = v.lines.reduce((s, l) => s + Number(l.cr || 0), 0);
+        sumDr += dr; sumCr += cr;
+        return `<tr>
+          <td class="font-bold num-fa">#${v.id}</td>
+          <td class="num-fa">${v.date}</td>
+          <td class="font-medium">${v.desc}</td>
+          <td class="num-col font-bold text-sky-700 dark:text-sky-300">${fmtMoney(dr)}</td>
+          <td class="num-col font-bold text-indigo-700 dark:text-indigo-300">${fmtMoney(cr)}</td>
+          <td><button onclick="printVoucher(${v.id})" class="cur-print px-2 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/40 text-xs font-bold">🖨️</button></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="6" class="text-center py-6 text-slate-400">سندی در این بازه تاریخ یافت نشد.</td></tr>';
+      document.getElementById('journal-tfoot').innerHTML = `<tr><td colspan="3">جمع کل دفتر روزنامه در بازه انتخابی</td><td class="num-col">${fmtMoney(sumDr)}</td><td class="num-col">${fmtMoney(sumCr)}</td><td></td></tr>`;
+    }
+
+    // ==================== LEDGER & TRIAL BALANCE ====================
+    function renderLedger() {
+      const fin = computeFinancials();
+      const sel = document.getElementById('ledger-account-select');
+      const cur = sel.value || '1101';
+      sel.innerHTML = state.accounts.map(a => `<option value="${a.code}" ${a.code === cur ? 'selected' : ''}>${a.code} - ${a.name}</option>`).join('');
+      const acc = fin.acc[sel.value];
+      let run = 0, sDr = 0, sCr = 0;
+      const rows = [];
+      getFilteredVouchers().forEach(v => {
+        v.lines.filter(l => l.code === sel.value).forEach(l => {
+          sDr += l.dr; sCr += l.cr;
+          run += acc.normal === 'dr' ? (l.dr - l.cr) : (l.cr - l.dr);
+          rows.push(`<tr><td class="num-fa">#${v.id}</td><td class="num-fa">${v.date}</td><td>${l.desc || v.desc}</td><td class="num-col">${fmtMoney(l.dr)}</td><td class="num-col">${fmtMoney(l.cr)}</td><td class="num-col font-bold">${fmtMoney(run)}</td></tr>`);
+        });
+      });
+      document.getElementById('ledger-tbody').innerHTML = rows.join('') || '<tr><td colspan="6" class="text-center py-4 text-slate-400">گردشی در این بازه ثبت نشده است.</td></tr>';
+      document.getElementById('ledger-tfoot').innerHTML = `<tr><td colspan="3">جمع گردش حساب</td><td class="num-col">${fmtMoney(sDr)}</td><td class="num-col">${fmtMoney(sCr)}</td><td class="num-col">${fmtMoney(run)}</td></tr>`;
+
+      // 6-Column Trial Balance (strictly aligned)
+      let tDr = 0, tCr = 0, bDr = 0, bCr = 0;
+      document.getElementById('tb-tbody').innerHTML = Object.values(fin.acc).map(a => {
+        const net = a.sumDr - a.sumCr;
+        const mDr = net > 0 ? net : 0, mCr = net < 0 ? -net : 0;
+        tDr += a.sumDr; tCr += a.sumCr; bDr += mDr; bCr += mCr;
+        return `<tr>
+          <td class="font-mono font-bold text-sky-700 dark:text-sky-300">${a.code}</td>
+          <td>${a.name}</td>
+          <td class="num-col">${fmtMoney(a.sumDr)}</td>
+          <td class="num-col">${fmtMoney(a.sumCr)}</td>
+          <td class="num-col font-bold text-sky-700 dark:text-sky-300">${fmtMoney(mDr)}</td>
+          <td class="num-col font-bold text-indigo-700 dark:text-indigo-300">${fmtMoney(mCr)}</td>
+        </tr>`;
+      }).join('');
+      document.getElementById('tb-tfoot').innerHTML = `<tr><td colspan="2">جمع کل تراز آزمایشی</td><td class="num-col">${fmtMoney(tDr)}</td><td class="num-col">${fmtMoney(tCr)}</td><td class="num-col text-emerald-700 dark:text-emerald-300">${fmtMoney(bDr)}</td><td class="num-col text-emerald-700 dark:text-emerald-300">${fmtMoney(bCr)}</td></tr>`;
+    }
+
+    // ==================== STATEMENTS ====================
+    function renderStatements(fin) {
+      document.getElementById('stmt-income-tbody').innerHTML = `
+        <tr><td>فروش رنگ‌های صنعتی</td><td class="num-col">${fmtMoney(fin.acc['4101']?.balance)}</td></tr>
+        <tr><td>فروش رنگ‌های دریایی و ضدخزه</td><td class="num-col">${fmtMoney(fin.acc['4102']?.balance)}</td></tr>
+        <tr class="font-bold bg-sky-50/60 dark:bg-sky-900/20"><td>جمع درآمدهای عملیاتی</td><td class="num-col text-emerald-600">${fmtMoney(fin.revenue)}</td></tr>
+        <tr><td>(-) بهای تمام‌شده رنگ‌های فروش‌رفته</td><td class="num-col text-rose-600">(${fmtMoney(fin.cogs)})</td></tr>
+        <tr class="font-bold"><td>سود ناخالص</td><td class="num-col">${fmtMoney(fin.grossProfit)}</td></tr>
+        <tr><td>(-) هزینه‌های اداری، فروش و انرژی</td><td class="num-col text-rose-600">(${fmtMoney(fin.expenses)})</td></tr>
+        <tr class="font-black bg-emerald-600 text-white"><td>سود خالص دوره انتخابی</td><td class="num-col">${fmtMoney(fin.netProfit)}</td></tr>
+      `;
+      const b = document.getElementById('bs-balance-badge');
+      b.textContent = fin.isBalanced ? 'ترازنامه تراز است ✓' : 'عدم توازن';
+      b.className = `px-2.5 py-0.5 rounded-full text-[11px] font-bold ${fin.isBalanced ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`;
+      document.getElementById('stmt-balance-tbody').innerHTML = `
+        <tr><td>موجودی نقد و بانک</td><td class="num-col">${fmtMoney(fin.cash)}</td></tr>
+        <tr><td>حساب‌ها و اسناد دریافتنی</td><td class="num-col">${fmtMoney(fin.ar)}</td></tr>
+        <tr><td>موجودی مواد اولیه و رنگ</td><td class="num-col">${fmtMoney(fin.acc['1104']?.balance)}</td></tr>
+        <tr><td>ماشین‌آلات و تجهیزات خط تولید</td><td class="num-col">${fmtMoney(fin.acc['1201']?.balance)}</td></tr>
+        <tr class="font-extrabold bg-sky-50/70 dark:bg-sky-900/30"><td>جمع کل دارایی‌ها</td><td class="num-col">${fmtMoney(fin.assets)}</td></tr>
+        <tr><td>جمع کل بدهی‌ها</td><td class="num-col">${fmtMoney(fin.liabilities)}</td></tr>
+        <tr><td>حقوق صاحبان سهام (با سود انباشته)</td><td class="num-col">${fmtMoney(fin.totalEquity)}</td></tr>
+        <tr class="font-extrabold bg-emerald-50/70 dark:bg-emerald-900/30"><td>جمع بدهی‌ها و حقوق صاحبان سهام</td><td class="num-col">${fmtMoney(fin.liabilities + fin.totalEquity)}</td></tr>
+      `;
+    }
+
+    // ==================== COSTING (BOM) ====================
+    function renderCosting() {
+      document.getElementById('bom-cards').innerHTML = state.boms.map(b => {
+        const w = Math.round(b.mat * (b.waste / 100));
+        const cost = b.mat + b.labor + b.over + b.pack + w;
+        const prof = b.price - cost;
+        return `<div class="app-card p-4 text-xs space-y-2">
+          <div class="flex justify-between items-center"><h4 class="font-extrabold text-sm">${b.name}</h4><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">حاشیه ${((prof/b.price)*100).toFixed(1)}٪</span></div>
+          <div class="grid grid-cols-2 gap-1.5 text-slate-600 dark:text-slate-300">
+            <div>رزین و پیگمنت: <b class="num-fa">${fmtMoney(b.mat)}</b></div>
+            <div>دستمزد مستقیم: <b class="num-fa">${fmtMoney(b.labor)}</b></div>
+            <div>سربار میکسر: <b class="num-fa">${fmtMoney(b.over)}</b></div>
+            <div>بسته‌بندی/حلب: <b class="num-fa">${fmtMoney(b.pack)}</b></div>
+            <div>ضایعات (${b.waste}٪): <b class="num-fa text-rose-600">${fmtMoney(w)}</b></div>
+            <div>قیمت فروش: <b class="num-fa text-sky-700">${fmtMoney(b.price)}</b></div>
+          </div>
+          <div class="pt-2 border-t border-slate-200 dark:border-slate-700 flex justify-between font-extrabold">
+            <span>بهای تمام‌شده: <span class="num-fa">${fmtMoneyUnit(cost)}</span></span>
+            <span class="text-emerald-600">سود واحد: <span class="num-fa">${fmtMoneyUnit(prof)}</span></span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    function saveNewBom() {
+      const name = document.getElementById('bom-name').value.trim();
+      const mat = +document.getElementById('bom-mat').value || 0, labor = +document.getElementById('bom-labor').value || 0;
+      const over = +document.getElementById('bom-over').value || 0, pack = +document.getElementById('bom-pack').value || 0;
+      const waste = +document.getElementById('bom-waste').value || 0, price = +document.getElementById('bom-price').value || 0;
+      if (!name || price <= 0) return showToast('نام محصول و قیمت فروش الزامی است.', 'error');
+      state.boms.push({ id: 'B' + Date.now(), name, mat, labor, over, pack, waste, price });
+      saveState(); closeModal('bom-modal'); recalculateAndRender();
+      showToast('فرمول تولید رنگ جدید ثبت شد.', 'success');
+    }
+
+    // ==================== SALES ====================
+    function renderSales() {
+      document.getElementById('sale-product').innerHTML = state.boms.map((b, i) => `<option value="${i}">${b.name} (${fmtMoney(b.price)})</option>`).join('');
+      const filteredSales = state.sales.filter(s => isDateInRange(s.date));
+      document.getElementById('sales-tbody').innerHTML = [...filteredSales].reverse().map(s => `
+        <tr><td class="font-mono font-bold">${s.id}</td><td class="num-fa">${s.date}</td><td>${s.customer}</td><td>${s.product} (×${s.qty})</td><td class="num-col font-bold text-emerald-600">${fmtMoney(s.total)}</td><td><button onclick="printInvoice('${s.id}')" class="cur-print px-2 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/40 text-xs">🖨️</button></td></tr>
+      `).join('') || '<tr><td colspan="6" class="text-center py-5 text-slate-400">فاکتوری در این بازه تاریخ نیست.</td></tr>';
+      const reps = {};
+      filteredSales.forEach(s => { if (!reps[s.rep]) reps[s.rep] = { t: 0, c: 0 }; reps[s.rep].t += s.total; reps[s.rep].c += Math.round(s.total * s.rate); });
+      document.getElementById('commissions-tbody').innerHTML = Object.entries(reps).map(([n, d]) => `<tr><td class="font-bold">${n}</td><td class="num-col">${fmtMoney(d.t)}</td><td class="num-col font-bold text-sky-600">${fmtMoney(d.c)}</td></tr>`).join('');
+    }
+    function createSalesInvoice() {
+      const customer = document.getElementById('sale-customer').value.trim();
+      const b = state.boms[+document.getElementById('sale-product').value];
+      const qty = +document.getElementById('sale-qty').value;
+      const rep = document.getElementById('sale-rep').value;
+      if (!customer || !b || qty <= 0) return showToast('اطلاعات فاکتور را کامل وارد کنید.', 'error');
+      const total = b.price * qty;
+      const cost = (b.mat + b.labor + b.over + b.pack + Math.round(b.mat * b.waste / 100)) * qty;
+      const id = 'INV-' + (401 + state.sales.length);
+      state.sales.push({ id, date: state.today, customer, product: b.name, qty, total, rep, rate: rep.includes('امیر') ? 0.025 : 0.03 });
+      postVoucher(state.today, `فاکتور فروش ${id} به ${customer}`, [
+        { code: '1102', desc: `مطالبه از ${customer}`, dr: total, cr: 0 },
+        { code: b.name.includes('دریایی') || b.name.includes('کشتی') ? '4102' : '4101', desc: `فروش ${b.name}`, dr: 0, cr: total },
+        { code: '5101', desc: 'بهای تمام‌شده', dr: cost, cr: 0 },
+        { code: '1104', desc: 'خروج از انبار', dr: 0, cr: cost }
+      ], 'فروش');
+      document.getElementById('sale-customer').value = '';
+      showToast(`فاکتور ${id} ثبت و سند صادر شد.`, 'success');
+    }
+
+    // ==================== CHECKS ====================
+    function renderChecks() {
+      document.getElementById('checks-tbody').innerHTML = state.checks.map(c => {
+        const diff = diffJalaliDays(c.due, state.today);
+        let alarmBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">${c.status}</span>`;
+        if (c.status === 'در جریان') {
+          if (diff < 0) alarmBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">🚨 سررسید گذشته (${Math.abs(diff)} روز)</span>`;
+          else if (diff <= 3) alarmBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-500 text-white">⏰ فوری (${diff === 0 ? 'امروز' : diff + ' روز'})</span>`;
+          else if (diff <= 7) alarmBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">⚠️ ${diff} روز دیگر</span>`;
+          else alarmBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700">در جریان (${diff} روز)</span>`;
+        }
+        return `<tr>
+          <td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c.type === 'دریافتی' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${c.type}</span></td>
+          <td class="font-mono text-xs">${c.sayad}</td>
+          <td class="font-semibold">${c.party}</td>
+          <td>${c.bank}</td>
+          <td class="num-fa">${c.due}</td>
+          <td class="num-col font-bold">${fmtMoney(c.amount)}</td>
+          <td>${alarmBadge}</td>
+          <td>${c.status === 'در جریان' ? `<button onclick="clearCheck('${c.id}')" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-bold">پاس کردن + سند</button>` : '<span class="text-emerald-600 font-bold text-xs">تسویه ✓</span>'}</td>
+        </tr>`;
+      }).join('');
+    }
+    function saveNewCheck() {
+      const type = document.getElementById('chk-type').value;
+      const sayad = document.getElementById('chk-sayad').value.trim() || '1234567890123456';
+      const party = document.getElementById('chk-party').value.trim();
+      const bank = document.getElementById('chk-bank').value.trim() || 'بانک ملت';
+      const due = document.getElementById('chk-due').value.trim() || state.today;
+      const amount = +document.getElementById('chk-amount').value;
+      if (!party || amount <= 0) return showToast('طرف حساب و مبلغ چک الزامی است.', 'error');
+      state.checks.unshift({ id: 'CH-' + Date.now(), type, sayad, party, bank, due, amount, status: 'در جریان' });
+      logAudit('چک‌ها', `ثبت چک ${type} ${party}`);
+      saveState(); closeModal('check-modal'); recalculateAndRender();
+      showToast('چک جدید ثبت شد و آلارم سررسید فعال گردید.', 'success');
+    }
+    function clearCheck(id) {
+      const c = state.checks.find(x => x.id === id && x.status === 'در جریان');
+      if (!c) return;
+      c.status = c.type === 'دریافتی' ? 'وصول شد' : 'پاس شد';
+      postVoucher(state.today, `${c.status} چک صیادی ${c.party}`,
+        c.type === 'دریافتی'
+          ? [{ code: '1101', desc: 'واریز چک به بانک', dr: c.amount, cr: 0 }, { code: '1103', desc: 'تسویه اسناد دریافتنی', dr: 0, cr: c.amount }]
+          : [{ code: '2102', desc: 'تسویه اسناد پرداختنی', dr: c.amount, cr: 0 }, { code: '1101', desc: 'برداشت از بانک', dr: 0, cr: c.amount }],
+        'چک‌ها'
+      );
+      showToast(`چک ${c.party} ${c.status} و سند ثبت شد.`, 'success');
+    }
+
+    // ==================== AI PAYMENT PRIORITIZATION ====================
+    function renderAiPay() {
+      const fin = computeFinancials();
+      const bIn = document.getElementById('ai-budget-input');
+      if (!bIn.value) bIn.value = state.budgetToday;
+      state.budgetToday = +bIn.value || 0;
+      document.getElementById('ai-pay-cash').textContent = fmtMoneyUnit(fin.cash);
+
+      const scored = state.obligations.filter(o => !o.paid).map(o => {
+        const s = (o.cat === 'legal' ? 95 : o.cat === 'production' ? 86 : o.cat === 'discount' ? 76 : 48) + (o.daysLeft <= 2 ? 5 : 0);
+        return { ...o, score: Math.min(100, s) };
+      }).sort((a, b) => b.score - a.score);
+      let rem = state.budgetToday;
+      scored.forEach(o => { o.rec = o.amount <= rem && o.score >= 60; if (o.rec) rem -= o.amount; });
+
+      document.getElementById('ai-pay-tbody').innerHTML = scored.map((o, i) => `
+        <tr class="${o.rec ? 'bg-emerald-50/40 dark:bg-emerald-900/15' : ''}">
+          <td class="font-extrabold num-fa">#${i+1} (${o.score}/100)</td>
+          <td class="font-bold">${o.title}</td>
+          <td>${o.vendor}</td>
+          <td class="num-fa">${o.daysLeft === 0 ? 'امروز' : o.daysLeft + ' روز'}</td>
+          <td class="num-col font-bold">${fmtMoney(o.amount)}</td>
+          <td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${o.rec ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-700'}">${o.rec ? '✓ پرداخت فوری امروز' : 'قابل تعویق'}</span></td>
+          <td><button onclick="payObligation('${o.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">پرداخت + سند</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" class="text-center py-6 text-emerald-600 font-bold">تمام تعهدات تسویه شده‌اند ✓</td></tr>';
+    }
+    function payObligation(id) {
+      const o = state.obligations.find(x => x.id === id && !x.paid);
+      if (!o) return;
+      o.paid = true;
+      postVoucher(state.today, `پرداخت اولویت‌دار: ${o.title}`, [
+        { code: o.acc, desc: o.vendor, dr: o.amount, cr: 0 },
+        { code: '1101', desc: 'پرداخت بانکی', dr: 0, cr: o.amount }
+      ], 'اولویت پرداخت');
+      showToast('پرداخت انجام و سند صادر شد.', 'success');
+    }
+    function executeRecommendedPayments() {
+      let rem = state.budgetToday, cnt = 0, tot = 0, lines = [];
+      state.obligations.filter(o => !o.paid).forEach(o => {
+        if (o.amount <= rem) { o.paid = true; rem -= o.amount; cnt++; tot += o.amount; lines.push({ code: o.acc, desc: o.vendor, dr: o.amount, cr: 0 }); }
+      });
+      if (!cnt) return showToast('موردی در سقف بودجه یافت نشد.', 'warning');
+      lines.push({ code: '1101', desc: 'پرداخت گروهی', dr: 0, cr: tot });
+      postVoucher(state.today, `پرداخت گروهی ${cnt} تعهد اولویت‌دار`, lines, 'اولویت پرداخت');
+      showToast(`${cnt} پرداخت انجام شد.`, 'success');
+    }
+
+    // ==================== PERSONNEL & INTERACTIVE BIRTHDAY CELEBRATION ====================
+    function renderPersonnel() {
+      const { m: tm, d: td } = parseJalali(state.today);
+      document.getElementById('personnel-grid').innerHTML = state.personnel.map(e => {
+        const { m: bm, d: bd } = parseJalali(e.bday);
+        const isBdayToday = bm === tm && bd === td;
+        const cDiff = diffJalaliDays(e.contractEnd, state.today);
+        const cBadge = cDiff < 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">قرارداد منقضی!</span>`
+          : cDiff <= 30 ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">${cDiff} روز تا تمدید</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">قرارداد معتبر</span>`;
+        return `<div class="app-card p-4 space-y-2.5 text-xs ${isBdayToday ? 'ring-2 ring-pink-500' : ''}">
+          <div class="flex items-center justify-between">
+            <div><div class="font-extrabold text-sm">${e.name}</div><div class="text-slate-500">${e.role}</div></div>
+            ${cBadge}
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1 text-slate-600 dark:text-slate-300">
+            <div>🎂 تولد: <b class="num-fa">${e.bday}</b></div>
+            <div>📄 پایان قرارداد: <b class="num-fa">${e.contractEnd}</b></div>
+            <div class="col-span-2">💰 حقوق ماهانه: <b class="num-fa">${fmtMoneyUnit(e.salary)}</b></div>
+          </div>
+          <div class="pt-2 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+            <button onclick="openBirthdayPage('${e.id}')" class="cur-party flex-1 py-2 rounded-xl bg-gradient-to-l from-pink-600 to-fuchsia-600 text-white font-extrabold text-xs shadow hover:opacity-95">
+              ${isBdayToday ? '🎉 امروز تولدشه! باز کردن جشن 🎂' : '🎂 پیش‌نمایش صفحه جشن تولد'}
+            </button>
+            <button onclick="deleteEmployee('${e.id}')" class="cur-danger px-2.5 py-2 rounded-xl bg-rose-100 text-rose-700 font-bold">🗑️</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    function openAddEmpModal() { openModal('emp-modal'); }
+    function saveNewEmployee() {
+      const name = document.getElementById('emp-name').value.trim();
+      const role = document.getElementById('emp-role').value.trim() || 'پرسنل تولید';
+      const bday = document.getElementById('emp-bday').value.trim() || '1374/09/27';
+      const contractEnd = document.getElementById('emp-cend').value.trim() || '1405/12/29';
+      const salary = +document.getElementById('emp-salary').value || 24000000;
+      if (!name) return showToast('نام پرسنل الزامی است.', 'error');
+      state.personnel.push({ id: 'E' + Date.now(), name, role, bday, contractEnd, salary });
+      saveState(); closeModal('emp-modal'); recalculateAndRender();
+      showToast('پرسنل جدید ثبت شد.', 'success');
+    }
+    function deleteEmployee(id) {
+      state.personnel = state.personnel.filter(e => e.id !== id);
+      saveState(); recalculateAndRender();
+      showToast('پرسنل حذف شد.', 'info');
+    }
+
+    // ---- INTERACTIVE BIRTHDAY CELEBRATION ENGINE ----
+    let confettiParticles = [];
+    function openBirthdayPage(empId) {
+      currentBdayEmp = state.personnel.find(e => e.id === empId) || state.personnel[0];
+      document.getElementById('bday-emp-name').textContent = `تولدت مبارک ${currentBdayEmp.name} عزیز! 🎂`;
+      document.getElementById('bday-emp-role').textContent = `${currentBdayEmp.role} — خانواده بزرگ شرکت تولیدی رزین پارس پامچال`;
+      document.querySelectorAll('.candle-flame').forEach(f => f.classList.remove('out'));
+      document.getElementById('cake-hint').textContent = 'روی کیک کلیک کن تا شمع‌ها فوت بشن! 🌬️';
+      document.getElementById('gift-message').classList.add('hidden');
+      document.getElementById('birthday-overlay').classList.add('open');
+      startBirthdayEffects();
+    }
+    function closeBirthdayPage() {
+      document.getElementById('birthday-overlay').classList.remove('open');
+      stopBirthdayEffects();
+    }
+    function startBirthdayEffects() {
+      const canvas = document.getElementById('bday-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      confettiParticles = [];
+      launchFireworksBurst();
+
+      document.getElementById('birthday-overlay').onclick = (ev) => {
+        if (ev.target.id === 'birthday-overlay' || ev.target.id === 'balloons-layer') {
+          spawnConfetti(ev.clientX, ev.clientY, 45);
+        }
+      };
+
+      const loop = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiParticles.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.rot += p.vr; p.life -= 0.008;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color; ctx.fillRect(-p.s/2, -p.s/2, p.s, p.s * 0.6);
+          ctx.restore();
+        });
+        confettiParticles = confettiParticles.filter(p => p.life > 0 && p.y < canvas.height + 40);
+        bdayAnimId = requestAnimationFrame(loop);
+      };
+      loop();
+
+      // Spawn clickable floating balloons
+      const colors = ['#ec4899','#38bdf8','#facc15','#a855f7','#34d399','#fb7185'];
+      const layer = document.getElementById('balloons-layer');
+      layer.innerHTML = '';
+      balloonTimer = setInterval(() => {
+        const b = document.createElement('div');
+        b.className = 'balloon cur-party';
+        b.style.left = (8 + Math.random() * 84) + 'vw';
+        b.style.background = colors[Math.floor(Math.random() * colors.length)];
+        b.style.animationDuration = (6 + Math.random() * 4) + 's';
+        b.onclick = (e) => {
+          e.stopPropagation();
+          const rect = b.getBoundingClientRect();
+          spawnConfetti(rect.left + 25, rect.top + 30, 28);
+          playPopSound();
+          b.remove();
+        };
+        layer.appendChild(b);
+        setTimeout(() => b.remove(), 11000);
+      }, 950);
+    }
+    function stopBirthdayEffects() {
+      cancelAnimationFrame(bdayAnimId);
+      clearInterval(balloonTimer);
+      stopBirthdayMusic();
+      document.getElementById('balloons-layer').innerHTML = '';
+    }
+    function spawnConfetti(x, y, count = 40) {
+      const cols = ['#f43f5e','#38bdf8','#facc15','#34d399','#c084fc','#fb923c','#ffffff'];
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2, spd = 2 + Math.random() * 6;
+        confettiParticles.push({ x, y, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd - 3, s: 6+Math.random()*6, rot: Math.random()*6, vr: (Math.random()-.5)*0.2, life: 1, color: cols[i % cols.length] });
+      }
+    }
+    function launchFireworksBurst() {
+      spawnConfetti(window.innerWidth * 0.25, window.innerHeight * 0.3, 55);
+      spawnConfetti(window.innerWidth * 0.75, window.innerHeight * 0.3, 55);
+      spawnConfetti(window.innerWidth * 0.5, window.innerHeight * 0.2, 65);
+    }
+    function blowCandles() {
+      document.querySelectorAll('.candle-flame').forEach(f => f.classList.add('out'));
+      document.getElementById('cake-hint').textContent = 'آفرین! آرزوت برآورده بشه ✨🎉';
+      launchFireworksBurst();
+      playPopSound();
+    }
+    function openGiftBox() {
+      const btn = document.getElementById('gift-box-btn');
+      btn.classList.add('shake');
+      setTimeout(() => btn.classList.remove('shake'), 600);
+      const box = document.getElementById('gift-message');
+      box.innerHTML = `🌟 <strong>${currentBdayEmp?.name} عزیز</strong>،<br/>زادروزتان را صمیمانه تبریک می‌گوییم! حضور ارزشمند شما در مجموعه <strong>تولیدی رزین پارس پامچال</strong> مایه افتخار ماست. برایتان سالی سرشار از سلامتی، رنگ‌های شاد و موفقیت‌های درخشان آرزومندیم! 💐🎨`;
+      box.classList.remove('hidden');
+      launchFireworksBurst();
+    }
+    function playPopSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.frequency.setValueAtTime(520, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + 0.08);
+        g.gain.setValueAtTime(0.18, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+        osc.connect(g); g.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.1);
+      } catch {}
+    }
+    function toggleBirthdayMusic() {
+      if (bdayMusicPlaying) { stopBirthdayMusic(); return; }
+      bdayMusicPlaying = true;
+      document.getElementById('bday-music-btn').textContent = '🔇 قطع آهنگ';
+      const notes = [[262,250],[262,250],[294,450],[262,450],[349,450],[330,750],[262,250],[262,250],[294,450],[262,450],[392,450],[349,750]];
+      let i = 0;
+      const playNext = () => {
+        if (!bdayMusicPlaying) return;
+        const [f, d] = notes[i % notes.length];
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'triangle'; o.frequency.value = f;
+          g.gain.setValueAtTime(0.12, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + d/1000);
+          o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + d/1000);
+        } catch {}
+        i++;
+        bdayMusicTimer = setTimeout(playNext, d + 40);
+      };
+      playNext();
+    }
+    function stopBirthdayMusic() {
+      bdayMusicPlaying = false;
+      clearTimeout(bdayMusicTimer);
+      const btn = document.getElementById('bday-music-btn');
+      if (btn) btn.textContent = '🎵 پخش آهنگ تولدت مبارک';
+    }
+    function copyBirthdayGreeting() {
+      const txt = `🎂 تولدت مبارک ${currentBdayEmp?.name} عزیز! با بهترین آرزوها از طرف خانواده شرکت تولیدی رزین پارس پامچال 🎨✨`;
+      const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+      showToast('متن تبریک کپی شد!', 'success');
+    }
+
+    // ==================== AI ACCOUNTING ASSISTANT (GEMINI + LIVE OFFLINE ENGINE) ====================
+    function toggleAiDrawer(open) {
+      document.getElementById('ai-drawer').classList.toggle('-translate-x-full', !open);
+    }
+    function renderAiChats() {
+      const html = state.aiChat.map(m => `
+        <div class="flex ${m.role === 'user' ? 'justify-start' : 'justify-end'}">
+          <div class="max-w-[88%] p-3 rounded-2xl whitespace-pre-line leading-5 ${m.role === 'user' ? 'bg-sky-600 text-white' : 'bg-white dark:bg-slate-800 border border-sky-200/70 dark:border-slate-700'}">
+            <div class="text-[10px] opacity-70 font-bold mb-0.5">${m.role === 'user' ? 'شما' : '✨ دستیار هوشمند پارس پامچال'}</div>
+            ${m.text}
+          </div>
+        </div>
+      `).join('');
+      ['ai-main-chat', 'ai-drawer-chat'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.innerHTML = html; el.scrollTop = el.scrollHeight; }
+      });
+    }
+    function clearAiChat() {
+      state.aiChat = [{ role: 'ai', text: 'گفتگو پاک شد. هر سوالی درباره سیستم حسابداری پارس پامچال دارید بپرسید!' }];
+      saveState(); renderAiChats();
+    }
+    function askAi(q) {
+      document.getElementById('ai-main-input').value = q;
+      submitAiForm(new Event('submit'), 'ai-main-input');
+    }
+    async function submitAiForm(e, inputId) {
+      e.preventDefault();
+      const inp = document.getElementById(inputId);
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = '';
+      state.aiChat.push({ role: 'user', text: q });
+      state.aiChat.push({ role: 'ai', text: 'در حال بررسی اطلاعات زنده سامانه...' });
+      renderAiChats();
+
+      const fin = computeFinancials();
+      const alarms = getAlarms();
+      const offlineAnswer = () => {
+        if (q.includes('چک')) {
+          const chks = state.checks.filter(c => c.status === 'در جریان');
+          return `وضعیت چک‌های در جریان پارس پامچال (${chks.length} فقره):\n` +
+            chks.map(c => `• چک ${c.type} «${c.party}» به مبلغ ${fmtMoneyUnit(c.amount)} — سررسید ${c.due}`).join('\n') +
+            `\nبرای پاس کردن هر چک و صدور سند خودکار وارد بخش «چک‌ها و آلارم سررسید» شوید.`;
+        }
+        if (q.includes('تاریخ') || q.includes('آبان') || q.includes('گزارش')) {
+          return `برای گزارش‌گیری دقیق روزانه (مثلاً ۵ آبان ۱۴۰۳ تا ۷ آذر ۱۴۰۵):\n۱) روی دکمه آبی «📅 بازه تاریخ روزانه» در نوار بالای صفحه کلیک کنید.\n۲) روز، ماه و سال شروع و پایان را انتخاب کنید یا دکمه آماده «۵ آبان ۱۴۰۳ الی ۷ آذر ۱۴۰۵» را بزنید.\n۳) تمام جداول (داشبورد، دفتر روزنامه، دفتر کل، تراز آزمایشی، سود و زیان و فروش) فوراً بر اساس همان بازه محاسبه می‌شوند.`;
+        }
+        if (q.includes('بدهکار') || q.includes('بستانکار')) {
+          return `قانون طلایی بدهکار و بستانکار در حسابداری دوبل:\n• دارایی‌ها و هزینه‌ها (مثل بانک، انبار رزین، حقوق): با افزایش «بدهکار» و با کاهش «بستانکار» می‌شوند.\n• بدهی‌ها، سرمایه و درآمدها (مثل فروش رنگ، چک پرداختنی): با افزایش «بستانکار» و با کاهش «بدهکار» می‌شوند.\n• در هر سند باید جمع ستون بدهکار دقیقاً برابر جمع ستون بستانکار باشد.`;
+        }
+        if (q.includes('تولد') || q.includes('قرارداد')) {
+          const bAlarms = alarms.filter(a => a.type === 'bday' || a.type === 'contract');
+          return bAlarms.length ? bAlarms.map(a => `• ${a.title} (${a.text})`).join('\n') : 'در حال حاضر تولد یا قرارداد رو به اتمامی در بازه نزدیک نیست.';
+        }
+        return `خلاصه زنده مالی «تولیدی رزین پارس پامچال» در بازه ${formatJalaliPretty(state.dateFrom)} تا ${formatJalaliPretty(state.dateTo)}:\n• فروش خالص: ${fmtMoneyUnit(fin.revenue)}\n• سود خالص: ${fmtMoneyUnit(fin.netProfit)}\n• نقدینگی بانک: ${fmtMoneyUnit(fin.cash)}\n• تعداد آلارم‌های فعال (چک/قرارداد/تولد): ${alarms.length} مورد.\nاگر سوال خاصی درباره ثبت سند، چک‌ها یا بهای تمام‌شده رنگ دارید بفرمایید!`;
+      };
+
+      let reply = null;
+      try {
+        const apiKey = "";
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `داده‌های زنده شرکت تولیدی رزین پارس پامچال: فروش ${fmtMoneyUnit(fin.revenue)}، سود ${fmtMoneyUnit(fin.netProfit)}، نقدینگی ${fmtMoneyUnit(fin.cash)}، آلارم‌ها: ${alarms.map(a=>a.title).join('؛ ')}. سوال کاربر: ${q}` }] }],
+            systemInstruction: { parts: [{ text: 'تو دستیار هوش مصنوعی سامانه حسابداری تراز ۳۶۰ شرکت تولیدی رزین پارس پامچال هستی. کوتاه، دقیق و به فارسی پاسخ بده.' }] }
+          })
+        });
+        if (res.ok) {
+          const d = await res.json();
+          reply = d?.candidates?.[0]?.content?.parts?.[0]?.text;
+        }
+      } catch {}
+
+      state.aiChat[state.aiChat.length - 1].text = reply || offlineAnswer();
+      saveState(); renderAiChats();
+    }
+
+    // ==================== EXACT DAILY JALALI FILTER MODAL ====================
+    function populateDateSelectors() {
+      const fill = (prefix, str) => {
+        const { y, m, d } = parseJalali(str);
+        document.getElementById(prefix + '-d').innerHTML = Array.from({ length: 31 }, (_, i) => `<option value="${i+1}" ${i+1===d?'selected':''}>${i+1}</option>`).join('');
+        document.getElementById(prefix + '-m').innerHTML = J_MONTHS.map((mn, i) => `<option value="${i+1}" ${i+1===m?'selected':''}>${mn}</option>`).join('');
+        document.getElementById(prefix + '-y').innerHTML = Array.from({ length: 11 }, (_, i) => `<option value="${1400+i}" ${1400+i===y?'selected':''}>${1400+i}</option>`).join('');
+      };
+      fill('df-from', state.dateFrom);
+      fill('df-to', state.dateTo);
+    }
+    function openDateFilterModal() { populateDateSelectors(); openModal('date-filter-modal'); }
+    function applyDateFilterFromSelectors() {
+      const f = `${document.getElementById('df-from-y').value}/${String(document.getElementById('df-from-m').value).padStart(2,'0')}/${String(document.getElementById('df-from-d').value).padStart(2,'0')}`;
+      const t = `${document.getElementById('df-to-y').value}/${String(document.getElementById('df-to-m').value).padStart(2,'0')}/${String(document.getElementById('df-to-d').value).padStart(2,'0')}`;
+      if (jalaliToInt(f) > jalaliToInt(t)) return showToast('تاریخ شروع نباید از تاریخ پایان بزرگتر باشد!', 'error');
+      state.dateFrom = f; state.dateTo = t;
+      saveState(); closeModal('date-filter-modal'); recalculateAndRender();
+      showToast(`بازه گزارش روی ${formatJalaliPretty(f)} تا ${formatJalaliPretty(t)} تنظیم شد.`, 'success');
+    }
+    function applyPresetRange(f, t) {
+      state.dateFrom = f; state.dateTo = t;
+      saveState(); closeModal('date-filter-modal'); recalculateAndRender();
+      showToast(`بازه گزارش: ${formatJalaliPretty(f)} تا ${formatJalaliPretty(t)}`, 'info');
+    }
+
+    // ==================== ADMIN, BACKUP, CSV & PRINT ====================
+    function renderAdmin() {
+      document.getElementById('admin-today-input').value = state.today;
+      document.getElementById('audit-tbody').innerHTML = state.auditLog.map(l => `<tr><td class="num-fa">${l.time}</td><td class="font-bold">${l.user}</td><td>${l.module}</td><td>${l.action}</td></tr>`).join('');
+    }
+    function updateTodayDate() {
+      const v = document.getElementById('admin-today-input').value.trim();
+      if (!/^\d{4}\/\d{2}\/\d{2}$/.test(v)) return showToast('فرمت تاریخ باید YYYY/MM/DD باشد.', 'error');
+      state.today = v; saveState(); recalculateAndRender();
+      showToast(`تاریخ امروز سیستم به ${v} تغییر یافت.`, 'success');
+    }
+    function executeYearEndClosing() {
+      const fin = computeFinancials();
+      if (fin.revenue === 0 && fin.cogs === 0 && fin.expenses === 0) return showToast('حساب‌های موقت در این بازه صفر هستند.', 'info');
+      const lines = [];
+      Object.values(fin.acc).forEach(a => {
+        if (a.type === 'revenue' && a.balance) lines.push({ code: a.code, desc: 'بستن درآمد', dr: a.balance, cr: 0 });
+        if ((a.type === 'cogs' || a.type === 'expense') && a.balance) lines.push({ code: a.code, desc: 'بستن هزینه', dr: 0, cr: a.balance });
+      });
+      if (fin.netProfit >= 0) lines.push({ code: '3102', desc: 'انتقال سود به سود انباشته', dr: 0, cr: fin.netProfit });
+      else lines.push({ code: '3102', desc: 'انتقال زیان', dr: -fin.netProfit, cr: 0 });
+      postVoucher(state.today, 'سند بستن حساب‌های موقت', lines, 'بستن حساب‌ها');
+      showToast('حساب‌های موقت بسته شد.', 'success');
+    }
+    function downloadFile(c, name, mime) {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c], { type: mime })); a.download = name; a.click();
+    }
+    function downloadBackupJson() { downloadFile(JSON.stringify(state, null, 2), 'parspamchal-backup.json', 'application/json'); }
+    function restoreBackupJson(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => { try { state = JSON.parse(r.result); saveState(); recalculateAndRender(); showToast('بکاپ بازیابی شد.', 'success'); } catch { showToast('فایل نامعتبر است.', 'error'); } }; r.readAsText(f);
+    }
+    function exportJournalCsv() {
+      let csv = '\uFEFFشماره سند,تاریخ,شرح,کد حساب,بدهکار,بستانکار\n';
+      getFilteredVouchers().forEach(v => v.lines.forEach(l => csv += `${v.id},${v.date},"${v.desc}",${l.code},${l.dr},${l.cr}\n`));
+      downloadFile(csv, 'parspamchal-journal.csv', 'text/csv;charset=utf-8;');
+    }
+    function exportTrialBalanceCsv() {
+      const fin = computeFinancials();
+      let csv = '\uFEFFکد,عنوان حساب,گردش بدهکار,گردش بستانکار,مانده\n';
+      Object.values(fin.acc).forEach(a => csv += `${a.code},"${a.name}",${a.sumDr},${a.sumCr},${a.balance}\n`);
+      downloadFile(csv, 'parspamchal-trial-balance.csv', 'text/csv;charset=utf-8;');
+    }
+    function resetDemoData() {
+      const u = state.currentUser;
+      localStorage.removeItem(STORAGE_KEY);
+      state = createInitialState();
+      state.currentUser = u;
+      saveState(); recalculateAndRender();
+      showToast('داده‌های نمونه پارس پامچال بازنشانی شدند.', 'info');
+    }
+
+    function openPrint(title, html) {
+      document.getElementById('print-content').innerHTML = `
+        <div class="border-b-2 border-slate-800 pb-3 mb-4 flex justify-between items-center">
+          <div><h2 class="text-base font-black">شرکت تولیدی رزین پارس پامچال</h2><div class="text-xs text-slate-500">تولید رنگ‌های صنعتی و دریایی</div></div>
+          <div class="text-left text-xs"><div class="font-bold">${title}</div><div>بازه: ${state.dateFrom} تا ${state.dateTo}</div></div>
+        </div>${html}`;
+      openModal('print-modal');
+    }
+    function triggerOfficialPrint() { document.body.classList.add('printing-modal'); window.print(); setTimeout(() => document.body.classList.remove('printing-modal'), 500); }
+    function printVoucher(id) {
+      const v = state.vouchers.find(x => x.id === id); if (!v) return;
+      openPrint(`سند حسابداری #${v.id}`, `<p class="text-xs mb-3"><b>تاریخ:</b> ${v.date} | <b>شرح:</b> ${v.desc}</p><table class="acct-table"><thead><tr><th>کد</th><th>شرح</th><th class="num-col">بدهکار</th><th class="num-col">بستانکار</th></tr></thead><tbody>${v.lines.map(l=>`<tr><td>${l.code}</td><td>${l.desc}</td><td class="num-col">${fmtMoney(l.dr)}</td><td class="num-col">${fmtMoney(l.cr)}</td></tr>`).join('')}</tbody></table>`);
+    }
+    function printInvoice(id) {
+      const s = state.sales.find(x => x.id === id); if (!s) return;
+      openPrint(`فاکتور فروش ${s.id}`, `<p class="text-xs mb-3"><b>خریدار:</b> ${s.customer} | <b>تاریخ:</b> ${s.date}</p><table class="acct-table"><thead><tr><th>محصول</th><th>تعداد</th><th class="num-col">مبلغ کل</th></tr></thead><tbody><tr><td>${s.product}</td><td>${s.qty}</td><td class="num-col font-bold">${fmtMoneyUnit(s.total)}</td></tr></tbody></table>`);
+    }
+    function printIncomeStatement() { openPrint('صورت سود و زیان', `<table class="acct-table">${document.getElementById('stmt-income-tbody').innerHTML}</table>`); }
+    function printBalanceSheet() { openPrint('ترازنامه رسمی', `<table class="acct-table">${document.getElementById('stmt-balance-tbody').innerHTML}</table>`); }
+
+    // ==================== NAVIGATION, THEME, DYNAMIC BG ====================
+    function switchView(id) {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      document.getElementById('view-' + id)?.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === id));
+      document.getElementById('page-title').textContent = VIEW_TITLES[id] || 'تراز ۳۶۰';
+      toggleSidebar(false);
+    }
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('translate-x-full', !open);
+      document.getElementById('mobile-overlay').classList.toggle('hidden', !open);
+    }
+    function toggleCurrency() {
+      state.currency = state.currency === 'toman' ? 'rial' : 'toman';
+      document.getElementById('currency-btn').textContent = state.currency === 'toman' ? 'تومان' : 'ریال';
+      document.querySelectorAll('.unit-label').forEach(el => el.textContent = state.currency === 'toman' ? 'تومان' : 'ریال');
+      saveState(); recalculateAndRender();
+    }
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      document.getElementById('theme-btn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      saveState(); recalculateAndRender();
+    }
+    function toggleBgMotion() {
+      bgPaused = !bgPaused;
+      document.body.classList.toggle('bg-paused', bgPaused);
+      document.getElementById('bg-motion-btn').textContent = bgPaused ? '⏸️' : '🌊';
+    }
+
+    // Dynamic Soft-Blue Canvas Background
+    function initDynamicBackground() {
+      const c = document.getElementById('bg-canvas'), ctx = c.getContext('2d');
+      let w, h, mx = 0, my = 0;
+      const resize = () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; };
+      resize(); window.addEventListener('resize', resize);
+      window.addEventListener('mousemove', e => { mx = (e.clientX / w - 0.5) * 18; my = (e.clientY / h - 0.5) * 18; });
+      const dots = Array.from({ length: 34 }, () => ({ x: Math.random()*w, y: Math.random()*h, r: 2 + Math.random()*4.5, vx: (Math.random()-.5)*0.35, vy: (Math.random()-.5)*0.35 }));
+      const step = () => {
+        if (!bgPaused) {
+          ctx.clearRect(0, 0, w, h);
+          const dark = document.documentElement.classList.contains('dark');
+          dots.forEach(d => {
+            d.x = (d.x + d.vx + w) % w; d.y = (d.y + d.vy + h) % h;
+            ctx.beginPath();
+            ctx.arc(d.x + mx, d.y + my, d.r, 0, Math.PI * 2);
+            ctx.fillStyle = dark ? 'rgba(56, 189, 248, 0.16)' : 'rgba(2, 132, 199, 0.13)';
+            ctx.fill();
+          });
+        }
+        requestAnimationFrame(step);
+      };
+      step();
+    }
+
+    // ==================== MASTER RENDER & BOOT ====================
+    function recalculateAndRender() {
+      const fin = computeFinancials();
+      document.getElementById('sidebar-today').textContent = state.today;
+      document.getElementById('active-range-label').textContent = `بازه گزارش: ${formatJalaliPretty(state.dateFrom)} تا ${formatJalaliPretty(state.dateTo)}`;
+      const pill = document.getElementById('engine-balance-pill');
+      pill.textContent = fin.isBalanced ? 'تراز ✓' : 'عدم توازن';
+      pill.className = `px-2 py-0.5 rounded-full font-bold ${fin.isBalanced ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}`;
+
+      renderAlarmsUI();
+      renderDashboard(fin);
+      renderJournal();
+      renderLedger();
+      renderStatements(fin);
+      renderCosting();
+      renderSales();
+      renderChecks();
+      renderAiPay();
+      renderPersonnel();
+      renderAiChats();
+      renderAdmin();
+    }
+
+    window.onload = function () {
+      loadState();
+      initDynamicBackground();
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      document.getElementById('theme-btn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      document.getElementById('currency-btn').textContent = state.currency === 'toman' ? 'تومان' : 'ریال';
+      if (state.currentUser) enterApp();
+    };
+  </script>
+</body>
+</html>
